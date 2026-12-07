@@ -68,6 +68,8 @@
   --icone-calendrier: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E");
   --icone-corbeille: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M5.5 7l1 12.5A1.5 1.5 0 0 0 8 21h8a1.5 1.5 0 0 0 1.5-1.5l1-12.5M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7'/%3E%3C/svg%3E");
   --icone-route: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='19' r='2'/%3E%3Ccircle cx='18' cy='5' r='2'/%3E%3Cpath d='M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16'/%3E%3C/svg%3E");
+  --icone-telechargement: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E");
+  --icone-photo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E");
 }
 
 .icone--loupe { --icone: var(--icone-loupe); }
@@ -103,6 +105,8 @@
 .icone--calendrier { --icone: var(--icone-calendrier); }
 .icone--corbeille { --icone: var(--icone-corbeille); }
 .icone--route { --icone: var(--icone-route); }
+.icone--telechargement { --icone: var(--icone-telechargement); }
+.icone--photo { --icone: var(--icone-photo); }
 
 /* --- 2. Boutons ---------------------------------------------------------------- */
 
@@ -353,9 +357,125 @@
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  overflow: hidden;
+}
+
+/* Photo de profil à la place des initiales */
+.avatar--photo {
+  background-color: var(--neutre-clair);
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.08);
+}
+
+.avatar__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Avatar du profil (Mes trajets) */
+.avatar--grand {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-family: var(--police-titre);
+  font-size: var(--taille-xl);
+  font-weight: 600;
 }
 
 /* --- 6. Formulaires --------------------------------------------------------------- */
+
+/* Mention « Prérempli avec votre profil » au début d'un groupe de champs */
+.note-profil {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-4);
+  font-size: var(--taille-sm);
+  color: var(--texte-doux-renforce);
+}
+
+.note-profil .icone {
+  margin-top: 0.125rem;
+  color: var(--bleu);
+}
+
+/* Choix du rôle : boutons radio natifs présentés en cartes cliquables */
+.choix-role {
+  display: grid;
+  gap: var(--esp-3);
+  margin-top: var(--esp-3);
+}
+
+.choix-role__option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  min-height: 2.75rem;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--bordure-champ);
+  border-radius: var(--rayon-md);
+  background-color: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--duree-rapide) var(--courbe), background-color var(--duree-rapide) var(--courbe);
+}
+
+.choix-role__option:hover {
+  border-color: var(--bleu);
+}
+
+.choix-role__option:has(.choix-role__radio:checked) {
+  border-color: var(--bleu);
+  background-color: var(--bleu-clair);
+  box-shadow: inset 0 0 0 1px var(--bleu);
+}
+
+/* Même contour de focus que le reste du site (base.css), porté par la carte entière */
+.choix-role__option:has(.choix-role__radio:focus-visible) {
+  outline: 3px solid var(--bleu);
+  outline-offset: 2px;
+}
+
+.choix-role__radio {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.1875rem 0 0;
+}
+
+/* Sans :has(), le bouton radio garde son propre contour de focus */
+@supports selector(:has(*)) {
+  .choix-role__radio:focus-visible {
+    outline: none;
+  }
+}
+
+.choix-role__texte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.choix-role__titre {
+  font-weight: 600;
+  color: var(--texte);
+}
+
+.choix-role__detail {
+  font-size: var(--taille-sm);
+  color: var(--texte-doux-renforce);
+}
+
+@media (min-width: 640px) {
+  .choix-role {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .choix-role__option:has(.choix-role__radio:checked) {
+    border-width: 3px;
+  }
+}
 
 .formulaire {
   display: flex;
@@ -409,7 +529,9 @@
   height: 1.125rem;
 }
 
-.groupe-champs__legende + * {
+/* Tout ce qui suit la légende passe dessous, même si l'élément suivant est masqué
+   (mention « Prérempli avec votre profil » absente en modification) */
+.groupe-champs__legende ~ * {
   clear: both;
 }
 

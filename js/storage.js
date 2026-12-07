@@ -1,10 +1,10 @@
 /**
  * GreenMobility — js/storage.js
- * Accès à LocalStorage (clés gm_trajets, gm_reservations, gm_version). Aucun accès au DOM.
+ * Accès à LocalStorage (clés gm_trajets, gm_reservations, gm_profil, gm_version). Aucun accès au DOM.
  *
  *  1. Lecture et écriture protégées (JSON.parse dans un try/catch)
  *  2. Fonctions de base : lireTrajets(), sauverTrajets(), lireReservations(),
- *     sauverReservations(), initialiserDonnees(), reinitialiserDemo()
+ *     sauverReservations(), lireProfil(), initialiserDonnees(), reinitialiserDemo()
  *  3. Opérations métier groupées : chaque opération relit les données, vérifie
  *     les règles de gestion, puis enregistre trajets et réservations ensemble
  *     (si la seconde écriture échoue, la première est annulée).
@@ -17,6 +17,7 @@
 const CLES_STOCKAGE = Object.freeze({
   trajets: "gm_trajets",
   reservations: "gm_reservations",
+  profil: "gm_profil",
   version: "gm_version",
 });
 
@@ -221,6 +222,62 @@ function sauverEnsemble(trajets, reservations) {
 }
 
 /**
+ * Profil de l'utilisateur (EF-MES-12). Pas de mot de passe : ce n'est pas un compte,
+ * seulement des coordonnées et un rôle enregistrés dans ce navigateur.
+ * @typedef {Object} Profil
+ * @property {string} prenom
+ * @property {string} nom
+ * @property {string} email
+ * @property {string} telephone - 8 chiffres, sans indicatif.
+ * @property {"passager"|"conducteur"|"les-deux"} role
+ * @property {string} [photo] - Photo carrée en data URL JPEG, préparée par preparerPhotoProfil().
+ */
+
+/** @returns {Profil} Profil de l'utilisateur simulé, utilisé tant qu'aucun profil n'est enregistré. */
+function profilParDefaut() {
+  return {
+    prenom: UTILISATEUR.prenom,
+    nom: UTILISATEUR.nomFamille,
+    email: UTILISATEUR.email,
+    telephone: UTILISATEUR.telephone,
+    role: ROLE_PAR_DEFAUT,
+  };
+}
+
+/**
+ * @param {*} p
+ * @returns {boolean} true si p a la forme d'un profil enregistré.
+ */
+function estProfilLisible(p) {
+  return Boolean(p) && typeof p === "object"
+    && ["prenom", "nom", "email", "telephone"].every((champ) => typeof p[champ] === "string")
+    && Object.prototype.hasOwnProperty.call(ROLES, p.role)
+    && (p.photo === undefined || estPhotoLisible(p.photo));
+}
+
+/**
+ * Seule une image en data URL est acceptée comme photo (jamais une adresse externe).
+ * @param {*} photo
+ * @returns {boolean}
+ */
+function estPhotoLisible(photo) {
+  return typeof photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo);
+}
+
+/**
+ * Profil enregistré, ou profil par défaut s'il est absent ou illisible.
+ * @returns {Profil}
+ */
+function lireProfil() {
+  try {
+    const profil = JSON.parse(lireBrut(CLES_STOCKAGE.profil));
+    return estProfilLisible(profil) ? profil : profilParDefaut();
+  } catch (erreur) {
+    return profilParDefaut();
+  }
+}
+
+/**
  * À appeler au chargement de chaque page : écrit le jeu de démonstration si la
  * version est absente ou différente, ou si les données sont illisibles.
  * @returns {{etat: "ok"|"premier-chargement"|"nouvelle-version"|"restaure"|"memoire"}}
@@ -244,11 +301,11 @@ function initialiserDonnees() {
 }
 
 /**
- * Remet le jeu de démonstration initial (après confirmation, RG-10).
+ * Remet le jeu de démonstration initial et le profil par défaut (après confirmation, RG-10).
  * @returns {boolean} true si l'écriture a réussi.
  */
 function reinitialiserDemo() {
-  return ecrireJeuDemo();
+  return ecrireJeuDemo() && ecrireBrut(CLES_STOCKAGE.profil, null);
 }
 
 /* ==========================================================================
@@ -489,4 +546,61 @@ function annulerReservation(ref) {
   reservation.annuleeLe = horodatage();
   trajet.placesRestantes = Math.min(trajet.placesTotal, trajet.placesRestantes + reservation.places);
   return sauverEnsemble(trajets, reservations) ? { ok: true, reservation, trajet } : echec("stockage");
+}
+
+/**
+ * Enregistre le profil (EF-MES-12). Les offres de l'utilisateur encore à venir
+ * prennent son nouveau nom et sa nouvelle adresse, dans la même opération ;
+ * les trajets passés et retirés gardent leur historique.
+ * @param {Profil} saisie - Valeurs déjà validées (§6.3).
+ * @returns {Resultat & {profil?: Profil, offresMisesAJour?: number}}
+ */
+function enregistrerProfil(saisie) {
+  const profil = {
+    prenom: saisie.prenom,
+    nom: saisie.nom,
+    email: saisie.email,
+    telephone: saisie.telephone,
+    role: saisie.role,
+    modifieLe: horodatage(),
+  };
+  // La photo se gère à part (enregistrerPhotoProfil) : elle est conservée ici.
+  const photo = lireProfil().photo;
+  if (photo) {
+    profil.photo = photo;
+  }
+  const conducteur = nomComplet(profil);
+  const trajets = lireTrajets();
+  const aMettreAJour = trajets.filter((t) => t.auteur === "moi" && t.statut === "publie" && !estTrajetPasse(t)
+    && (t.conducteur !== conducteur || t.email !== profil.email));
+  aMettreAJour.forEach((t) => Object.assign(t, { conducteur, email: profil.email }));
+
+  const profilAvant = lireBrut(CLES_STOCKAGE.profil);
+  if (!ecrireBrut(CLES_STOCKAGE.profil, JSON.stringify(profil))) {
+    return echec("stockage");
+  }
+  if (aMettreAJour.length > 0 && !sauverTrajets(trajets)) {
+    ecrireBrut(CLES_STOCKAGE.profil, profilAvant);
+    return echec("stockage");
+  }
+  return { ok: true, profil, offresMisesAJour: aMettreAJour.length };
+}
+
+/**
+ * Ajoute, remplace ou retire la photo du profil (EF-MES-12), enregistrée aussitôt.
+ * Les coordonnées et le rôle enregistrés ne changent pas.
+ * @param {string|null} photo - Data URL préparée par preparerPhotoProfil(), ou null pour la retirer.
+ * @returns {Resultat & {profil?: Profil}}
+ */
+function enregistrerPhotoProfil(photo) {
+  if (photo !== null && !estPhotoLisible(photo)) {
+    return echec("photo", "Cette photo n'a pas pu être lue. Choisissez une autre image.");
+  }
+  const profil = { ...lireProfil(), modifieLe: horodatage() };
+  if (photo) {
+    profil.photo = photo;
+  } else {
+    delete profil.photo;
+  }
+  return ecrireBrut(CLES_STOCKAGE.profil, JSON.stringify(profil)) ? { ok: true, profil } : echec("stockage");
 }

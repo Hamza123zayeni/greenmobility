@@ -8,6 +8,7 @@
  * - Étape 3 : confirmation avec référence GM-OFF-AAAAMMJJ-XXXX (EF-PRO-04, EF-PRO-05).
  * - Mode modification : proposer.html?edit=ID, réservé aux trajets de l'auteur
  *   simulé « moi » (EF-PRO-06, RG-06, RG-08).
+ * - Nouvelle offre : nom et adresse préremplis avec le profil (EF-MES-12).
  */
 "use strict";
 
@@ -21,6 +22,7 @@ const elProposer = {
   titrePage: document.getElementById("titre-page"),
   introPage: document.getElementById("intro-page"),
   alerteEdition: document.getElementById("alerte-edition"),
+  noteProfil: document.getElementById("note-profil"),
   etapes: Array.from(document.querySelectorAll(".etapes__etape")),
   indicateurEtapes: document.querySelector(".etapes"),
   sectionSaisie: document.getElementById("etape-saisie"),
@@ -336,6 +338,7 @@ function nouvelleOffre() {
     return;
   }
   elProposer.formulaire.reset();
+  preremplirConducteur();
   champs.places.value = "1";
   validateur.effacerTout();
   afficherResumeErreurs(elProposer.resume, []);
@@ -343,6 +346,22 @@ function nouvelleOffre() {
   actualiserCompteur();
   actualiserApercu();
   afficherEtape(1, champs.nom);
+}
+
+/**
+ * Nouvelle offre : nom et adresse repris du profil (EF-MES-12), sans écraser une
+ * valeur déjà présente. En modification, les valeurs du trajet sont gardées.
+ */
+function preremplirConducteur() {
+  const profil = lireProfil();
+  let prerempli = false;
+  for (const [champ, valeur] of [[champs.nom, nomComplet(profil)], [champs.email, profil.email]]) {
+    if (champ.value === "") {
+      champ.value = valeur;
+      prerempli = true;
+    }
+  }
+  elProposer.noteProfil.hidden = !prerempli;
 }
 
 /* --- Mode modification (?edit=ID) ----------------------------------------------------- */
@@ -415,6 +434,9 @@ function initialiserProposer() {
   const idEdition = lireParametreURL("edit");
   if (idEdition) {
     initialiserModification(idEdition);
+  }
+  if (!trajetEdite) {
+    preremplirConducteur();
   }
 
   elProposer.formulaire.addEventListener("submit", verifierFormulaire);

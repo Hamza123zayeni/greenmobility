@@ -62,6 +62,8 @@
             <li><a class="menu-lateral__lien" href="#apercu"><span class="icone icone--grille" aria-hidden="true"></span><span>Vue d'ensemble</span></a></li>
             <li><a class="menu-lateral__lien" href="#reservations"><span class="icone icone--ticket" aria-hidden="true"></span><span>Mes réservations</span><span class="menu-lateral__compteur" id="menu-compteur-reservations"></span></a></li>
             <li><a class="menu-lateral__lien" href="#offres"><span class="icone icone--voiture" aria-hidden="true"></span><span>Mes trajets proposés</span><span class="menu-lateral__compteur" id="menu-compteur-offres"></span></a></li>
+            <li><a class="menu-lateral__lien" href="#profil"><span class="icone icone--utilisateur" aria-hidden="true"></span><span>Mon profil</span></a></li>
+            <li><a class="menu-lateral__lien" href="#donnees"><span class="icone icone--telechargement" aria-hidden="true"></span><span>Mes données</span></a></li>
             <li><a class="menu-lateral__lien" href="#hypotheses"><span class="icone icone--info" aria-hidden="true"></span><span>Hypothèses de calcul</span></a></li>
             <li><a class="menu-lateral__lien" href="#conseils"><span class="icone icone--bouclier" aria-hidden="true"></span><span>Conseils de sécurité</span></a></li>
           </ul>
@@ -210,6 +212,130 @@
           </div>
         </section>
 
+        <!-- Mon profil : coordonnées et rôle, sans mot de passe (EF-MES-12) -->
+        <section class="carte tableau-bord__section panneau profil" id="profil" aria-labelledby="profil-titre" tabindex="-1">
+          <div class="profil__entete">
+            <span class="avatar avatar--grand" id="profil-avatar" aria-hidden="true"></span>
+            <div class="profil__identite">
+              <h2 class="tableau-bord__titre" id="profil-titre">Mon profil</h2>
+              <p class="profil__resume" id="profil-resume"></p>
+              <!-- Photo enregistrée dès qu'elle est choisie ; le libellé sert de bouton au champ fichier -->
+              <div class="profil__photo">
+                <input class="visuellement-masque profil__fichier" type="file" id="profil-photo" accept="image/jpeg,image/png,image/webp" aria-describedby="profil-photo-aide profil-photo-erreur">
+                <label class="btn btn--secondaire btn--petit" for="profil-photo">
+                  <span class="icone icone--photo" aria-hidden="true"></span>
+                  <span id="profil-photo-libelle">Ajouter une photo</span>
+                </label>
+                <button class="btn btn--fantome btn--petit" type="button" id="btn-retirer-photo" hidden>
+                  <span class="icone icone--corbeille" aria-hidden="true"></span>
+                  Retirer la photo
+                </button>
+              </div>
+              <p class="champ__aide profil__photo-aide" id="profil-photo-aide">JPEG, PNG ou WebP, 5 Mo maximum. La photo est recadrée en carré et reste dans ce navigateur.</p>
+              <p class="champ__erreur" id="profil-photo-erreur"></p>
+            </div>
+          </div>
+          <p class="profil__mention">
+            <span class="icone icone--info" aria-hidden="true"></span>
+            <span>Pas de mot de passe ni de compte en ligne : ce profil et votre photo sont enregistrés uniquement dans ce navigateur. Le profil préremplit vos réservations et vos annonces ; la photo apparaît sur vos trajets proposés.</span>
+          </p>
+          <form class="formulaire profil__formulaire" id="form-profil" novalidate aria-labelledby="profil-titre">
+            <div class="alerte alerte--erreur" id="profil-erreurs" role="alert" tabindex="-1" hidden></div>
+            <fieldset class="groupe-champs">
+              <legend class="groupe-champs__legende"><span class="groupe-champs__pictogramme" aria-hidden="true"><span class="icone icone--utilisateur"></span></span>Coordonnées</legend>
+              <div class="groupe-champs__grille">
+                <div class="champ">
+                  <label class="champ__label" for="profil-prenom">Prénom <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                  <input class="champ__saisie" type="text" id="profil-prenom" name="prenom" autocomplete="given-name" maxlength="50" required aria-describedby="profil-prenom-erreur">
+                  <p class="champ__erreur" id="profil-prenom-erreur"></p>
+                </div>
+                <div class="champ">
+                  <label class="champ__label" for="profil-nom">Nom <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                  <input class="champ__saisie" type="text" id="profil-nom" name="nom" autocomplete="family-name" maxlength="50" required aria-describedby="profil-nom-erreur">
+                  <p class="champ__erreur" id="profil-nom-erreur"></p>
+                </div>
+                <div class="champ">
+                  <label class="champ__label" for="profil-email">Adresse e-mail <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                  <input class="champ__saisie" type="email" id="profil-email" name="email" autocomplete="email" maxlength="100" required aria-describedby="profil-email-erreur">
+                  <p class="champ__erreur" id="profil-email-erreur"></p>
+                </div>
+                <div class="champ">
+                  <label class="champ__label" for="profil-telephone">Téléphone <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                  <input class="champ__saisie" type="tel" id="profil-telephone" name="telephone" autocomplete="tel" inputmode="tel" maxlength="17" required aria-describedby="profil-telephone-aide profil-telephone-erreur">
+                  <p class="champ__aide" id="profil-telephone-aide">8 chiffres, +216 facultatif. Exemple : 22 123 456</p>
+                  <p class="champ__erreur" id="profil-telephone-erreur"></p>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="groupe-champs">
+              <legend class="groupe-champs__legende"><span class="groupe-champs__pictogramme" aria-hidden="true"><span class="icone icone--voiture"></span></span>Votre rôle</legend>
+              <p class="champ__aide" id="role-aide">Il met en avant ce que vous faites le plus souvent. Vous pouvez toujours réserver et proposer des trajets.</p>
+              <div class="choix-role">
+                <label class="choix-role__option" for="role-passager">
+                  <input class="choix-role__radio" type="radio" id="role-passager" name="role" value="passager" aria-describedby="role-aide">
+                  <span class="choix-role__texte">
+                    <span class="choix-role__titre">Passager</span>
+                    <span class="choix-role__detail">Je cherche des places</span>
+                  </span>
+                </label>
+                <label class="choix-role__option" for="role-conducteur">
+                  <input class="choix-role__radio" type="radio" id="role-conducteur" name="role" value="conducteur" aria-describedby="role-aide">
+                  <span class="choix-role__texte">
+                    <span class="choix-role__titre">Conducteur</span>
+                    <span class="choix-role__detail">Je propose mes places</span>
+                  </span>
+                </label>
+                <label class="choix-role__option" for="role-les-deux">
+                  <input class="choix-role__radio" type="radio" id="role-les-deux" name="role" value="les-deux" aria-describedby="role-aide">
+                  <span class="choix-role__texte">
+                    <span class="choix-role__titre">Passager et conducteur</span>
+                    <span class="choix-role__detail">Je fais les deux</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="formulaire__pied">
+              <p class="formulaire__note"><span aria-hidden="true">*</span> Champs obligatoires</p>
+              <button class="btn btn--primaire" type="submit" id="btn-enregistrer-profil">
+                <span class="icone icone--check" aria-hidden="true"></span>
+                Enregistrer mon profil
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Mes données : export JSON et CSV (EF-MES-11) -->
+        <section class="carte tableau-bord__section panneau" id="donnees" aria-labelledby="donnees-titre" tabindex="-1">
+          <h2 class="tableau-bord__titre" id="donnees-titre">Mes données</h2>
+          <p class="panneau__intro">Vos réservations et vos trajets proposés ne sont enregistrés que dans ce navigateur. Téléchargez-en une copie pour les conserver ou les ouvrir dans un tableur.</p>
+          <ul class="exports">
+            <li class="export">
+              <span class="export__format" aria-hidden="true">JSON</span>
+              <h3 class="export__titre">Copie complète</h3>
+              <p class="export__texte">Votre profil, vos réservations, vos trajets proposés avec les places réservées par vos passagers, et vos indicateurs.</p>
+              <p class="export__contenu" id="export-json-contenu"></p>
+              <button class="btn btn--secondaire" type="button" id="btn-export-json" aria-describedby="export-json-contenu">
+                <span class="icone icone--telechargement" aria-hidden="true"></span>
+                Télécharger en JSON
+              </button>
+            </li>
+            <li class="export">
+              <span class="export__format" aria-hidden="true">CSV</span>
+              <h3 class="export__titre">Réservations pour tableur</h3>
+              <p class="export__texte">Une ligne par réservation, avec le trajet, le montant et le CO₂ évité. S'ouvre dans Excel ou LibreOffice Calc.</p>
+              <p class="export__contenu" id="export-csv-contenu"></p>
+              <button class="btn btn--secondaire" type="button" id="btn-export-csv" aria-describedby="export-csv-contenu">
+                <span class="icone icone--telechargement" aria-hidden="true"></span>
+                Télécharger en CSV
+              </button>
+            </li>
+          </ul>
+          <p class="exports__note">
+            <span class="icone icone--info" aria-hidden="true"></span>
+            <span>Le fichier est créé sur votre appareil : rien n'est envoyé sur internet. Les coordonnées de vos passagers et les trajets des autres conducteurs ne sont pas exportés.</span>
+          </p>
+        </section>
+
         <!-- Hypothèses de calcul -->
         <section class="carte tableau-bord__section panneau hypotheses" id="hypotheses" aria-labelledby="hypotheses-titre" tabindex="-1">
           <h2 class="tableau-bord__titre" id="hypotheses-titre">Comment ces chiffres sont calculés</h2>
@@ -284,7 +410,8 @@
               <li>Une réservation à venir peut être annulée depuis cette page : ses places sont rendues au conducteur.</li>
               <li>Le nombre de places d'une offre ne peut pas descendre sous le nombre de places déjà réservées.</li>
               <li>Retirer une offre annule automatiquement les réservations qui lui sont associées.</li>
-              <li>Toutes les données sont enregistrées dans ce navigateur : « Réinitialiser la démo » recharge le jeu de démonstration.</li>
+              <li>Toutes les données sont enregistrées dans ce navigateur : « Réinitialiser la démo » recharge le jeu de démonstration et le profil par défaut.</li>
+              <li>Avant de réinitialiser la démo ou de changer d'ordinateur, exportez une copie de vos trajets depuis « Mes données ».</li>
             </ul>
           </div>
         </section>

@@ -1265,6 +1265,157 @@
   }
 }
 
+/* --- Mon profil ---------------------------------------------------------------------- */
+
+.profil__entete {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-4);
+}
+
+.profil__identite {
+  flex: 1;
+  min-width: 0;
+}
+
+.profil__resume {
+  margin-top: var(--esp-1);
+  font-size: var(--taille-sm);
+  color: var(--texte-doux-renforce);
+}
+
+/* Photo de profil : le champ fichier natif est masqué, son libellé sert de bouton */
+.profil__photo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin-top: var(--esp-3);
+}
+
+.profil__fichier:focus-visible + .btn {
+  outline: 3px solid var(--bleu);
+  outline-offset: 2px;
+}
+
+.profil__photo-aide {
+  margin-top: var(--esp-2);
+}
+
+.profil__mention {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  margin-top: var(--esp-5);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--bleu-ciel);
+  border-radius: 0.75rem;
+  background-color: var(--bleu-clair);
+  font-size: var(--taille-sm);
+  color: var(--texte);
+}
+
+.profil__mention .icone {
+  margin-top: 0.125rem;
+  color: var(--bleu);
+}
+
+.profil__formulaire {
+  margin-top: var(--esp-6);
+}
+
+/* Dans la carte du panneau, les groupes de champs ne deviennent pas des cartes imbriquées */
+.profil__formulaire.formulaire > .groupe-champs {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.profil__formulaire > .groupe-champs + .groupe-champs,
+.profil__formulaire > .formulaire__pied {
+  padding-top: var(--esp-6);
+  border-top: 1px solid var(--bordure);
+}
+
+/* --- Mes données : export JSON et CSV ------------------------------------------- */
+
+.exports {
+  display: grid;
+  gap: var(--esp-4);
+  margin-top: var(--esp-5);
+}
+
+.export {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  padding: var(--esp-5);
+  border: 1px solid var(--bordure);
+  border-radius: 0.75rem;
+  background-color: var(--fond);
+}
+
+/* Format du fichier, en caractères de code : JSON, CSV */
+.export__format {
+  padding: 0.125rem var(--esp-2);
+  border: 1px solid var(--bleu-ciel);
+  border-radius: var(--rayon-sm);
+  background-color: var(--bleu-clair);
+  font-family: var(--police-code);
+  font-size: var(--taille-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--bleu-fonce);
+}
+
+.export__titre {
+  margin-top: var(--esp-1);
+  font-size: var(--taille-base);
+}
+
+.export__texte {
+  font-size: var(--taille-sm);
+  color: var(--texte-doux-renforce);
+}
+
+.export__contenu {
+  margin-bottom: var(--esp-2);
+  font-size: var(--taille-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--texte);
+}
+
+/* Les boutons restent alignés en bas des deux cartes ; pleine largeur sur mobile */
+.export .btn {
+  align-self: stretch;
+  margin-top: auto;
+}
+
+.exports__note {
+  display: flex;
+  gap: var(--esp-2);
+  margin-top: var(--esp-4);
+  font-size: var(--taille-sm);
+  color: var(--texte-doux-renforce);
+}
+
+.exports__note .icone {
+  margin-top: 0.125rem;
+  color: var(--bleu);
+}
+
+@media (min-width: 640px) {
+  .exports {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .export .btn {
+    align-self: flex-start;
+  }
+}
+
 /* --- Hypothèses de calcul --------------------------------------------------------- */
 
 .hypotheses__liste {
@@ -1425,7 +1576,9 @@
   }
 }
 
-/* Sur la page de recherche, le bouton « Rechercher un trajet » de l'en-tête mènerait à la page ouverte. */
-.page--rechercher .entete .entete__cta {
+/* Le bouton de l'en-tête (« Rechercher » ou « Proposer » selon le rôle du profil)
+   est masqué sur la page vers laquelle il mène. */
+.page--rechercher .entete .entete__cta[href="rechercher.html"],
+.page--proposer .entete .entete__cta[href="proposer.html"] {
   display: none;
 }

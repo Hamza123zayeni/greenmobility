@@ -9,6 +9,7 @@
  *  5. Statuts calculés et règles de réservation (§5.3, RG-01, RG-11)
  *  6. Références uniques (RG-09)
  *  7. Validation des champs (§6.2 à §6.4)
+ *  8. Export CSV (tableur en français : séparateur « ; », virgule décimale)
  */
 "use strict";
 
@@ -235,6 +236,17 @@ function arrondirDemi(valeur) {
 }
 
 /**
+ * Arrondi à un nombre de décimales, pour les fichiers exportés : 2.5249 → 2.525 (3 décimales).
+ * @param {number} valeur
+ * @param {number} decimales
+ * @returns {number}
+ */
+function arrondir(valeur, decimales) {
+  const facteur = 10 ** decimales;
+  return Math.round(valeur * facteur) / facteur;
+}
+
+/**
  * Borne une valeur entre un minimum et un maximum.
  * @param {number} valeur
  * @param {number} min
@@ -296,6 +308,14 @@ function initiales(nom) {
  */
 function libelleTrajet(trajet) {
   return `${trajet.depart} → ${trajet.destination}`;
+}
+
+/**
+ * @param {{prenom: string, nom: string}} personne
+ * @returns {string} « Sami Ben Amor »
+ */
+function nomComplet(personne) {
+  return `${personne.prenom} ${personne.nom}`.trim();
 }
 
 /* ==========================================================================
@@ -578,4 +598,47 @@ function formaterTelephone(valeur) {
 function lireNombre(valeur) {
   const texte = String(valeur ?? "").trim().replace(",", ".");
   return texte === "" ? Number.NaN : Number(texte);
+}
+
+/* ==========================================================================
+   8. Export CSV (EF-MES-11)
+   ========================================================================== */
+
+/** Séparateur attendu par Excel et LibreOffice Calc configurés en français. */
+const SEPARATEUR_CSV = ";";
+
+/**
+ * Valeur d'une cellule CSV.
+ * - Un nombre prend la virgule décimale : 2.5 → « 2,5 ».
+ * - Un texte commençant par = + - @ est précédé d'une apostrophe, pour que le
+ *   tableur ne l'exécute pas comme une formule (injection CSV).
+ * - Un texte contenant « ; », un guillemet ou un retour à la ligne est entouré
+ *   de guillemets, et ses guillemets sont doublés (RFC 4180).
+ * @param {string|number|null|undefined} valeur
+ * @returns {string}
+ */
+function celluleCSV(valeur) {
+  if (valeur === null || valeur === undefined) {
+    return "";
+  }
+  if (typeof valeur === "number") {
+    return Number.isFinite(valeur) ? String(valeur).replace(".", ",") : "";
+  }
+  let texte = String(valeur);
+  if (/^[=+\-@\t\r]/.test(texte)) {
+    texte = `'${texte}`;
+  }
+  return /[";\r\n]/.test(texte) ? `"${texte.replace(/"/g, '""')}"` : texte;
+}
+
+/**
+ * Construit un fichier CSV : BOM UTF-8 (accents lus correctement par Excel),
+ * séparateur « ; » et fins de ligne CRLF.
+ * @param {string[]} entetes - Titres des colonnes.
+ * @param {Array<Array<string|number|null>>} lignes - Une entrée par ligne, dans l'ordre des colonnes.
+ * @returns {string}
+ */
+function versCSV(entetes, lignes) {
+  const texte = [entetes, ...lignes].map((ligne) => ligne.map(celluleCSV).join(SEPARATEUR_CSV)).join("\r\n");
+  return `﻿${texte}\r\n`;
 }

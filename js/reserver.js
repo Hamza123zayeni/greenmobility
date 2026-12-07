@@ -9,6 +9,7 @@
  * - Trajet complet, passé, retiré ou proposé par l'utilisateur : formulaire désactivé
  *   avec explication (EF-RES-06, RG-01, RG-11) ; anti-doublon par e-mail (EF-RES-07, RG-03).
  * - Confirmation avec référence GM-RES-AAAAMMJJ-XXXX (EF-RES-08).
+ * - Coordonnées préremplies avec le profil de l'utilisateur (EF-MES-12).
  */
 "use strict";
 
@@ -35,6 +36,7 @@ const elReserver = {
   confirmation: document.getElementById("confirmation-reservation"),
   confirmationReference: document.getElementById("confirmation-reference"),
   confirmationDetails: document.getElementById("confirmation-details"),
+  noteProfil: document.getElementById("note-profil"),
 };
 
 const champsReservation = {
@@ -155,6 +157,30 @@ function lienMesReservations() {
     creerElement("a", { texte: "Mes trajets et statistiques", attributs: { href: "mes-trajets.html#reservations" } }),
     ".",
   ]);
+}
+
+/* --- Préremplissage (EF-MES-12) ------------------------------------------------------- */
+
+/**
+ * Remplit les coordonnées avec le profil, sans écraser une valeur déjà présente
+ * (saisie restaurée par le navigateur au retour sur la page).
+ */
+function preremplirPassager() {
+  const profil = lireProfil();
+  const valeurs = {
+    nom: profil.nom,
+    prenom: profil.prenom,
+    email: profil.email,
+    telephone: formaterTelephone(profil.telephone),
+  };
+  let prerempli = false;
+  for (const [cle, valeur] of Object.entries(valeurs)) {
+    if (champsReservation[cle].value === "") {
+      champsReservation[cle].value = valeur;
+      prerempli = true;
+    }
+  }
+  elReserver.noteProfil.hidden = !prerempli;
 }
 
 /* --- Blocage et envoi ------------------------------------------------------------------ */
@@ -294,6 +320,7 @@ function initialiserReserver() {
     return;
   }
 
+  preremplirPassager();
   places.addEventListener("input", actualiserRecap);
   elReserver.formulaire.addEventListener("submit", envoyerReservation);
 }

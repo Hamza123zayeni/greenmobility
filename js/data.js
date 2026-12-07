@@ -6,7 +6,8 @@
  * - DISTANCES : distances routières approximatives des 28 paires de villes.
  * - HYPOTHESES : paramètres des calculs d'économies et de CO₂ (§7 du cahier des charges),
  *   modifiables en un seul endroit.
- * - UTILISATEUR : identité de l'utilisateur simulé (auteur « moi »).
+ * - ROLES : rôles proposés dans le profil (passager, conducteur, les deux).
+ * - UTILISATEUR : identité de l'utilisateur simulé (auteur « moi »), profil par défaut.
  * - creerJeuDemo() : 19 trajets (16 à venir, 3 passés) et 7 réservations,
  *   dont les dates sont calculées à partir du jour courant.
  */
@@ -75,7 +76,20 @@ const HYPOTHESES = Object.freeze({
   ]),
 });
 
-/** Utilisateur simulé : les trajets dont l'auteur vaut « moi » lui appartiennent. */
+/**
+ * Rôles du profil (EF-MES-12) : le rôle met en avant une action, il n'en interdit aucune.
+ * @type {Readonly<Record<"passager"|"conducteur"|"les-deux", {libelle: string, detail: string}>>}
+ */
+const ROLES = Object.freeze({
+  passager: Object.freeze({ libelle: "Passager", detail: "Je cherche des places" }),
+  conducteur: Object.freeze({ libelle: "Conducteur", detail: "Je propose mes places" }),
+  "les-deux": Object.freeze({ libelle: "Passager et conducteur", detail: "Je fais les deux" }),
+});
+
+/** Rôle du profil par défaut. */
+const ROLE_PAR_DEFAUT = "les-deux";
+
+/** Utilisateur simulé : les trajets dont l'auteur vaut « moi » lui appartiennent. Sert aussi de profil par défaut. */
 const UTILISATEUR = Object.freeze({
   nom: "Sami Ben Amor",
   prenom: "Sami",

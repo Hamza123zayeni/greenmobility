@@ -2,7 +2,8 @@
  * GreenMobility — js/ui.js
  * Composants d'interface partagés par les 5 pages. Aucune donnée métier ici.
  *
- *  1. Création d'éléments (textContent uniquement, jamais innerHTML)
+ *  1. Création d'éléments (textContent uniquement, jamais innerHTML), avatars,
+ *     photo de profil et téléchargement d'un fichier généré dans le navigateur
  *  2. En-tête : menu burger, ombre au défilement, focus des ancres
  *  3. Modales (élément <dialog> natif) et modale de confirmation
  *  4. Messages temporaires (toasts) et annonces pour lecteurs d'écran
@@ -10,7 +11,7 @@
  *  6. Champs : stepper, bloc repliable, curseur, état d'enregistrement
  *  7. Validation des formulaires (messages sous les champs, résumé des erreurs)
  *  8. Éléments métier partagés : badges, carte de trajet, fiche détaillée,
- *     listes de villes, paramètres d'URL
+ *     listes de villes, paramètres d'URL, action mise en avant selon le rôle du profil
  *  9. Initialisation automatique (données de démonstration comprises)
  */
 "use strict";
@@ -79,6 +80,114 @@ function icone(nom, classeSupplementaire = "") {
  */
 function texteMasque(texte) {
   return creerElement("span", { classe: "visuellement-masque", texte });
+}
+
+/** Délai avant de libérer la mémoire d'un fichier téléchargé, en ms. */
+const DELAI_LIBERATION_FICHIER_MS = 10000;
+
+/**
+ * Fait télécharger un fichier construit dans le navigateur : rien n'est envoyé
+ * sur internet. Fonctionne aussi en file://, le lien pointant vers une URL blob: locale.
+ * @param {string} nomFichier - Nom proposé à l'enregistrement.
+ * @param {string} contenu
+ * @param {string} typeMime - Ex. "application/json;charset=utf-8".
+ * @returns {boolean} false si le navigateur ne permet pas de créer le fichier.
+ */
+function telechargerFichier(nomFichier, contenu, typeMime) {
+  let url;
+  try {
+    url = URL.createObjectURL(new Blob([contenu], { type: typeMime }));
+  } catch (erreur) {
+    return false;
+  }
+  const lien = creerElement("a", { attributs: { href: url, download: nomFichier, hidden: true } });
+  document.body.append(lien);
+  lien.click();
+  lien.remove();
+  // Le navigateur lit le fichier de façon asynchrone : la mémoire est libérée un peu plus tard.
+  window.setTimeout(() => URL.revokeObjectURL(url), DELAI_LIBERATION_FICHIER_MS);
+  return true;
+}
+
+/**
+ * Remplit un avatar : la photo de profil si elle existe, sinon les initiales.
+ * L'avatar est décoratif (aria-hidden) : le nom est toujours écrit à côté.
+ * @param {HTMLElement} avatar
+ * @param {string} nom
+ * @param {string|null} [photo] - Image en data URL (data:image/…).
+ */
+function remplirAvatar(avatar, nom, photo = null) {
+  avatar.classList.toggle("avatar--photo", Boolean(photo));
+  if (photo) {
+    avatar.replaceChildren(creerElement("img", { classe: "avatar__photo", attributs: { src: photo, alt: "", decoding: "async" } }));
+  } else {
+    avatar.textContent = initiales(nom);
+  }
+}
+
+/**
+ * @param {string} nom
+ * @param {string|null} [photo]
+ * @returns {HTMLSpanElement} Avatar décoratif.
+ */
+function creerAvatar(nom, photo = null) {
+  const avatar = creerElement("span", { classe: "avatar", attributs: { "aria-hidden": "true" } });
+  remplirAvatar(avatar, nom, photo);
+  return avatar;
+}
+
+/** Photo de profil : formats acceptés, poids maximal du fichier, taille enregistrée. */
+const PHOTO_PROFIL = Object.freeze({
+  types: Object.freeze(["image/jpeg", "image/png", "image/webp"]),
+  poidsMaxOctets: 5 * 1024 * 1024,
+  cotePixels: 256,
+  qualiteJpeg: 0.85,
+});
+
+/**
+ * Prépare une photo de profil dans le navigateur : recadrage carré centré,
+ * réduction à 256 × 256 px et conversion en JPEG (environ 20 Ko), pour tenir
+ * dans LocalStorage. Rien n'est envoyé sur internet.
+ * @param {File} fichier
+ * @returns {Promise<{ok: true, photo: string} | {ok: false, message: string}>}
+ */
+function preparerPhotoProfil(fichier) {
+  if (!PHOTO_PROFIL.types.includes(fichier.type)) {
+    return Promise.resolve({ ok: false, message: "Choisissez une image JPEG, PNG ou WebP." });
+  }
+  if (fichier.size > PHOTO_PROFIL.poidsMaxOctets) {
+    return Promise.resolve({ ok: false, message: "Cette image dépasse 5 Mo : choisissez une image plus légère." });
+  }
+  return new Promise((resoudre) => {
+    const url = URL.createObjectURL(fichier);
+    const image = new Image();
+    image.addEventListener("load", () => {
+      URL.revokeObjectURL(url);
+      const largeur = image.naturalWidth;
+      const hauteur = image.naturalHeight;
+      const cote = Math.min(largeur, hauteur);
+      const taille = PHOTO_PROFIL.cotePixels;
+      const toile = document.createElement("canvas");
+      toile.width = taille;
+      toile.height = taille;
+      const contexte = toile.getContext("2d");
+      // Fond blanc : les zones transparentes d'un PNG ne deviennent pas noires en JPEG.
+      contexte.fillStyle = "#ffffff";
+      contexte.fillRect(0, 0, taille, taille);
+      contexte.imageSmoothingQuality = "high";
+      contexte.drawImage(image, (largeur - cote) / 2, (hauteur - cote) / 2, cote, cote, 0, 0, taille, taille);
+      try {
+        resoudre({ ok: true, photo: toile.toDataURL("image/jpeg", PHOTO_PROFIL.qualiteJpeg) });
+      } catch (erreur) {
+        resoudre({ ok: false, message: "Votre navigateur n'a pas pu préparer cette image. Essayez avec une autre photo." });
+      }
+    });
+    image.addEventListener("error", () => {
+      URL.revokeObjectURL(url);
+      resoudre({ ok: false, message: "Ce fichier n'est pas une image lisible. Choisissez une image JPEG, PNG ou WebP." });
+    });
+    image.src = url;
+  });
 }
 
 /* ==========================================================================
@@ -915,9 +1024,30 @@ function creerValidateur(regles) {
     return message;
   };
 
+  // Appuyer sur le bouton d'envoi fait d'abord sortir du champ. Afficher son erreur à ce
+  // moment déplacerait le bouton sous le pointeur et le clic serait perdu : l'envoi
+  // vérifie de toute façon tous les champs.
+  const formulaire = regles.length > 0 ? regles[0].champ.form : null;
+  let appuiSurEnvoi = false;
+  if (formulaire) {
+    document.addEventListener("pointerdown", (evenement) => {
+      const bouton = evenement.target.closest('button[type="submit"], input[type="submit"]');
+      appuiSurEnvoi = Boolean(bouton) && bouton.form === formulaire;
+      if (appuiSurEnvoi) {
+        window.addEventListener("pointerup", () => window.setTimeout(() => {
+          appuiSurEnvoi = false;
+        }, 0), { once: true });
+      }
+    }, true);
+  }
+
   for (const regle of regles) {
     const { champ } = regle;
-    champ.addEventListener("blur", () => verifierRegle(regle));
+    champ.addEventListener("blur", () => {
+      if (!appuiSurEnvoi) {
+        verifierRegle(regle);
+      }
+    });
     champ.addEventListener(champ.tagName === "SELECT" ? "change" : "input", () => {
       if (champ.tagName === "SELECT" || champ.getAttribute("aria-invalid") === "true") {
         verifierRegle(regle);
@@ -1155,7 +1285,7 @@ function creerCarteTrajet(trajet, { mode = "catalogue" } = {}) {
     ]),
     creerElement("div", { classe: "carte-trajet__bas" }, [
       creerElement("div", { classe: "carte-trajet__conducteur" }, [
-        creerElement("span", { classe: "avatar", texte: initiales(nom), attributs: { "aria-hidden": "true" } }),
+        creerAvatar(nom, estMoi || apercu ? lireProfil().photo : null),
         creerElement("span", { classe: "carte-trajet__identite" }, [
           creerElement("span", { classe: "carte-trajet__nom", texte: estMoi && !apercu ? `${nom} (vous)` : nom }),
           creerElement("span", { classe: "carte-trajet__places", texte: placesTexte }),
@@ -1243,6 +1373,43 @@ function creerDetailsTrajet(trajet) {
   return fragment;
 }
 
+/** Action mise en avant pour chaque rôle du profil. */
+const ACTIONS_ROLE = Object.freeze({
+  rechercher: Object.freeze({ href: "rechercher.html", icone: "loupe", texte: "Rechercher un trajet" }),
+  proposer: Object.freeze({ href: "proposer.html", icone: "plus", texte: "Proposer un trajet" }),
+});
+
+/**
+ * Met en avant l'action du rôle choisi dans le profil (EF-MES-12) : un conducteur
+ * voit d'abord « Proposer un trajet », un passager « Rechercher un trajet ».
+ * Aucune action n'est retirée : les deux restent dans le menu.
+ * @param {string} [role] - Rôle à appliquer ; par défaut celui du profil enregistré.
+ */
+function appliquerRole(role = lireProfil().role) {
+  const conducteur = role === "conducteur";
+
+  // Bouton de l'en-tête (masqué en CSS sur la page vers laquelle il mène).
+  const cta = document.querySelector(".entete__cta");
+  if (cta) {
+    const action = conducteur ? ACTIONS_ROLE.proposer : ACTIONS_ROLE.rechercher;
+    cta.setAttribute("href", action.href);
+    cta.replaceChildren(icone(action.icone), action.texte);
+  }
+
+  // Boutons principaux de l'accueil : l'action du rôle passe en premier et en bleu plein.
+  const groupe = document.querySelector("[data-actions-role]");
+  if (groupe) {
+    const rechercher = groupe.querySelector('[data-action-role="rechercher"]');
+    const proposer = groupe.querySelector('[data-action-role="proposer"]');
+    const [principal, secondaire] = conducteur ? [proposer, rechercher] : [rechercher, proposer];
+    principal.classList.replace("btn--secondaire", "btn--primaire");
+    secondaire.classList.replace("btn--primaire", "btn--secondaire");
+    if (groupe.firstElementChild !== principal) {
+      groupe.prepend(principal);
+    }
+  }
+}
+
 /**
  * Prévient l'utilisateur si les données ont dû être réinitialisées au chargement.
  * @param {{etat: string}} resultat - Valeur renvoyée par initialiserDonnees().
@@ -1266,6 +1433,12 @@ function initialiserInterface() {
   signalerEtatDonnees(initialiserDonnees());
   surRestaurationDonnees(() => signalerEtatDonnees({ etat: "restaure" }));
   remplirListesVilles();
+  appliquerRole();
+  window.addEventListener("storage", (evenement) => {
+    if (evenement.key === CLES_STOCKAGE.profil || evenement.key === null) {
+      appliquerRole();
+    }
+  });
   initialiserEntete();
   initialiserAncres();
   document.querySelectorAll("dialog.modale").forEach(preparerModale);

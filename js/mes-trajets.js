@@ -9,6 +9,9 @@
  * - Indicateurs, histogramme SVG du CO₂ par mois et barre de répartition des
  *   dépenses, recalculés après chaque action (EF-MES-06 à EF-MES-08).
  * - Hypothèses de calcul affichées (EF-MES-09) et réinitialisation de la démo.
+ * - Export de mes données : copie complète en JSON et réservations en CSV (EF-MES-11).
+ * - Mon profil : coordonnées, rôle et photo, sans mot de passe ; le rôle « conducteur »
+ *   place les trajets proposés avant les réservations (EF-MES-12).
  */
 "use strict";
 
@@ -32,6 +35,10 @@ const elMes = {
   compteurReservations: document.getElementById("menu-compteur-reservations"),
   compteurOffres: document.getElementById("menu-compteur-offres"),
   limites: document.getElementById("hypotheses-limites"),
+  exportJsonContenu: document.getElementById("export-json-contenu"),
+  exportCsvContenu: document.getElementById("export-csv-contenu"),
+  btnExportJson: document.getElementById("btn-export-json"),
+  btnExportCsv: document.getElementById("btn-export-csv"),
 };
 
 /** Filtre actif de chaque liste. */
@@ -463,6 +470,7 @@ function actualiserTableauDeBord() {
   dessinerRepartition(indicateurs);
   afficherReservations(donnees.mesReservations);
   afficherOffres(donnees.mesOffres, donnees.recues);
+  afficherResumeExport(donnees);
 }
 
 /**
@@ -538,7 +546,7 @@ async function demanderRetrait(id, section) {
 async function demanderReinitialisation() {
   const confirme = await confirmer({
     titre: "Réinitialiser la démonstration ?",
-    message: "Tous les trajets publiés, réservations et annulations faits dans ce navigateur seront remplacés par le jeu de données initial.",
+    message: "Tous les trajets publiés, réservations et annulations faits dans ce navigateur seront remplacés par le jeu de données initial, et votre profil par le profil de démonstration.",
     libelleConfirmer: "Réinitialiser",
     libelleAnnuler: "Annuler",
     danger: true,
@@ -549,12 +557,416 @@ async function demanderReinitialisation() {
   filtres.reservations = "tous";
   filtres.offres = "tous";
   const ok = reinitialiserDemo();
+  appliquerProfil(lireProfil());
   actualiserTableauDeBord();
   if (ok) {
     notifier("Le jeu de données initial est rechargé.", { type: "succes", titre: "Démonstration réinitialisée" });
   } else {
     notifier(messageRegle("stockage"), { type: "erreur" });
   }
+}
+
+/* --- Export de mes données (EF-MES-11) -------------------------------------------------- */
+
+/** Identifie les fichiers JSON produits par l'export, pour une relecture future. */
+const FORMAT_EXPORT = Object.freeze({ nom: "greenmobility-export", version: 1 });
+
+/** Colonnes du fichier CSV des réservations, dans l'ordre. */
+const COLONNES_CSV_RESERVATIONS = Object.freeze([
+  "Référence", "Statut", "Départ", "Destination", "Date", "Heure", "Conducteur", "Point de rencontre",
+  "Places", "Prix par place (DT)", "Total (DT)", "Distance (km)", "CO₂ évité (kg)", "Réservée le", "Annulée le",
+]);
+
+/**
+ * Comparateur chronologique : du départ le plus ancien au plus lointain.
+ * @param {(element: Object) => Object} trajetDe - Trajet associé à l'élément trié.
+ * @returns {(a: Object, b: Object) => number}
+ */
+function parDateDeDepart(trajetDe) {
+  return (a, b) => dateHeureTrajet(trajetDe(a)) - dateHeureTrajet(trajetDe(b));
+}
+
+/**
+ * « 2026-12-05T18:30 » devient « 2026-12-05 18:30 », reconnu comme date par les tableurs.
+ * @param {string|undefined} valeur
+ * @returns {string|null}
+ */
+function horodatageTableur(valeur) {
+  return valeur ? valeur.replace("T", " ") : null;
+}
+
+/**
+ * CO₂ évité par une réservation, nul si elle est annulée (§7.2).
+ * @param {Object} reservation - Réservation préparée (avec distance).
+ * @returns {number} kg, arrondi à 0,1.
+ */
+function co2Reservation(reservation) {
+  return reservation.statut === "confirmee" ? arrondir(calculerCO2(reservation.distance, reservation.places), 1) : 0;
+}
+
+/**
+ * Contenu du fichier JSON. Seules les données de l'utilisateur sont exportées :
+ * les passagers de ses offres n'apparaissent que par leur nom, sans e-mail ni téléphone.
+ * @param {ReturnType<typeof preparerDonnees>} donnees
+ * @returns {Object}
+ */
+function construireExportJSON(donnees) {
+  const { mesReservations, mesOffres, recues } = donnees;
+  const ind = calculerIndicateurs(donnees);
+  const profil = lireProfil();
+
+  return {
+    format: FORMAT_EXPORT.nom,
+    versionFormat: FORMAT_EXPORT.version,
+    exporteLe: horodatage(),
+    avertissement: "Données de démonstration enregistrées dans un navigateur : aucune réservation ni aucun paiement réel.",
+    devise: "TND",
+    utilisateur: {
+      prenom: profil.prenom,
+      nom: profil.nom,
+      email: profil.email,
+      telephone: profil.telephone,
+      role: profil.role,
+      photo: profil.photo || null,
+    },
+    indicateurs: {
+      reservations: ind.nbReservations,
+      trajetsProposes: ind.nbOffres,
+      depenses: arrondir(ind.depenses, 3),
+      economiesEstimees: arrondir(ind.economies, 3),
+      fraisPartages: arrondir(ind.fraisPartages, 3),
+      co2EviteKg: arrondir(ind.co2, 1),
+      kmEvites: Math.round(ind.kmEvites),
+    },
+    reservations: [...mesReservations].sort(parDateDeDepart((r) => r.trajet)).map((r) => ({
+      ref: r.ref,
+      statut: r.statutAffiche,
+      trajet: {
+        ref: r.trajet.ref,
+        depart: r.trajet.depart,
+        destination: r.trajet.destination,
+        date: r.trajet.date,
+        heure: r.trajet.heure,
+        pointRencontre: r.trajet.pointRencontre,
+        conducteur: r.trajet.conducteur,
+      },
+      places: r.places,
+      prixUnitaire: r.prixUnitaire,
+      total: r.total,
+      distanceKm: r.distance,
+      co2EviteKg: co2Reservation(r),
+      reserveeLe: r.creeLe,
+      annuleeLe: r.annuleeLe || null,
+    })),
+    trajetsProposes: [...mesOffres].sort(parDateDeDepart((t) => t)).map((t) => ({
+      ref: t.ref,
+      statut: t.statutAffiche,
+      depart: t.depart,
+      destination: t.destination,
+      date: t.date,
+      heure: t.heure,
+      pointRencontre: t.pointRencontre,
+      prix: t.prix,
+      placesTotal: t.placesTotal,
+      placesReservees: t.placesTotal - t.placesRestantes,
+      conditions: t.conditions || [],
+      precisions: t.precisions || "",
+      publieLe: t.creeLe,
+      modifieLe: t.modifieLe || null,
+      retireLe: t.retireLe || null,
+      reservationsRecues: recues.filter((r) => r.trajetId === t.id).map((r) => ({
+        ref: r.ref,
+        passager: `${r.prenom} ${r.nom}`,
+        places: r.places,
+        total: r.total,
+        statut: r.statutAffiche,
+        reserveeLe: r.creeLe,
+      })),
+    })),
+  };
+}
+
+/**
+ * Contenu du fichier CSV : une ligne par réservation de l'utilisateur.
+ * @param {ReturnType<typeof preparerDonnees>} donnees
+ * @returns {string}
+ */
+function construireExportCSV({ mesReservations }) {
+  const lignes = [...mesReservations].sort(parDateDeDepart((r) => r.trajet)).map((r) => [
+    r.ref,
+    STATUTS_RESERVATION[r.statutAffiche].libelle,
+    r.trajet.depart,
+    r.trajet.destination,
+    r.trajet.date,
+    r.trajet.heure,
+    r.trajet.conducteur,
+    r.trajet.pointRencontre,
+    r.places,
+    arrondir(r.prixUnitaire, 3),
+    arrondir(r.total, 3),
+    r.distance || null,
+    co2Reservation(r),
+    horodatageTableur(r.creeLe),
+    horodatageTableur(r.annuleeLe),
+  ]);
+  return versCSV(COLONNES_CSV_RESERVATIONS, lignes);
+}
+
+/**
+ * Résume le contenu de chaque fichier sous son bouton.
+ * @param {ReturnType<typeof preparerDonnees>} donnees
+ */
+function afficherResumeExport({ mesReservations, mesOffres }) {
+  const nbReservations = mesReservations.length;
+  elMes.exportJsonContenu.textContent = `${pluriel(nbReservations, "réservation")} · ${pluriel(mesOffres.length, "trajet proposé", "trajets proposés")}`;
+  elMes.exportCsvContenu.textContent = nbReservations
+    ? `${pluriel(nbReservations, "réservation")}, une par ligne`
+    : "Aucune réservation à exporter pour l'instant";
+  elMes.btnExportCsv.disabled = nbReservations === 0;
+}
+
+/**
+ * @param {string} contenu - « mes-donnees » ou « reservations ».
+ * @param {string} extension
+ * @returns {string} Nom daté, ex. greenmobility-mes-donnees-2026-12-07.json
+ */
+function nomFichierExport(contenu, extension) {
+  return `greenmobility-${contenu}-${aujourdhuiISO()}.${extension}`;
+}
+
+/**
+ * Relit les données puis télécharge le fichier demandé.
+ * @param {"json"|"csv"} format
+ */
+function exporterDonnees(format) {
+  const donnees = preparerDonnees();
+  const fichier = format === "csv"
+    ? { nom: nomFichierExport("reservations", "csv"), contenu: construireExportCSV(donnees), type: "text/csv;charset=utf-8" }
+    : { nom: nomFichierExport("mes-donnees", "json"), contenu: `${JSON.stringify(construireExportJSON(donnees), null, 2)}\n`, type: "application/json;charset=utf-8" };
+
+  if (telechargerFichier(fichier.nom, fichier.contenu, fichier.type)) {
+    notifier(`Retrouvez « ${fichier.nom} » dans les téléchargements de votre navigateur.`, { type: "succes", titre: "Export prêt" });
+  } else {
+    notifier("Votre navigateur n'a pas pu créer le fichier. Réessayez avec une version récente de Chrome, Edge ou Firefox.", { type: "erreur", titre: "Export impossible" });
+  }
+}
+
+/* --- Mon profil (EF-MES-12) ---------------------------------------------------------------- */
+
+const elProfil = {
+  formulaire: document.getElementById("form-profil"),
+  erreurs: document.getElementById("profil-erreurs"),
+  avatar: document.getElementById("profil-avatar"),
+  resume: document.getElementById("profil-resume"),
+  fichierPhoto: document.getElementById("profil-photo"),
+  libellePhoto: document.getElementById("profil-photo-libelle"),
+  btnRetirerPhoto: document.getElementById("btn-retirer-photo"),
+};
+
+const champsProfil = {
+  prenom: document.getElementById("profil-prenom"),
+  nom: document.getElementById("profil-nom"),
+  email: document.getElementById("profil-email"),
+  telephone: document.getElementById("profil-telephone"),
+};
+
+/** Vrai dès que le formulaire est modifié et pas encore enregistré. */
+let profilModifie = false;
+
+/** Mêmes règles et mêmes messages que le formulaire Réserver (§6.3). */
+const validateurProfil = creerValidateur([
+  {
+    champ: champsProfil.prenom,
+    libelle: "Prénom",
+    verifier: () => (estNomValide(champsProfil.prenom.value) ? "" : "Saisissez votre prénom (2 à 50 lettres)."),
+  },
+  {
+    champ: champsProfil.nom,
+    libelle: "Nom",
+    verifier: () => (estNomValide(champsProfil.nom.value) ? "" : "Saisissez votre nom (2 à 50 lettres)."),
+  },
+  {
+    champ: champsProfil.email,
+    libelle: "Adresse e-mail",
+    verifier: () => (estEmailValide(champsProfil.email.value) ? "" : "Saisissez une adresse e-mail valide (ex. nom@domaine.tn)."),
+  },
+  {
+    champ: champsProfil.telephone,
+    libelle: "Téléphone",
+    verifier: () => (estTelephoneValide(champsProfil.telephone.value) ? "" : "Saisissez un numéro tunisien à 8 chiffres."),
+  },
+]);
+
+/** @returns {HTMLInputElement[]} Boutons radio du rôle. */
+function radiosRole() {
+  return Array.from(elProfil.formulaire.querySelectorAll('input[name="role"]'));
+}
+
+/**
+ * Avatar (photo ou initiales), résumé « Prénom Nom · Rôle » et boutons de la photo.
+ * @param {Profil} profil
+ */
+function afficherEnteteProfil(profil) {
+  remplirAvatar(elProfil.avatar, nomComplet(profil), profil.photo);
+  elProfil.resume.textContent = `${nomComplet(profil)} · ${ROLES[profil.role].libelle}`;
+  elProfil.libellePhoto.textContent = profil.photo ? "Changer la photo" : "Ajouter une photo";
+  elProfil.btnRetirerPhoto.hidden = !profil.photo;
+}
+
+/**
+ * Message d'erreur sous la photo, lu aussi par les lecteurs d'écran.
+ * @param {string} message
+ */
+function signalerErreurPhoto(message) {
+  afficherErreurChamp(elProfil.fichierPhoto, message);
+  annoncer(message);
+}
+
+/** Prépare la photo choisie (recadrage, réduction) puis l'enregistre aussitôt. */
+async function changerPhoto() {
+  const fichier = elProfil.fichierPhoto.files[0];
+  if (!fichier) {
+    return;
+  }
+  effacerErreurChamp(elProfil.fichierPhoto);
+  const avait = Boolean(lireProfil().photo);
+  const preparation = await preparerPhotoProfil(fichier);
+  // Vidé pour qu'un nouveau choix du même fichier soit pris en compte.
+  elProfil.fichierPhoto.value = "";
+  if (!preparation.ok) {
+    signalerErreurPhoto(preparation.message);
+    return;
+  }
+  const resultat = enregistrerPhotoProfil(preparation.photo);
+  if (!resultat.ok) {
+    signalerErreurPhoto(resultat.message);
+    return;
+  }
+  afficherEnteteProfil(resultat.profil);
+  notifier("Elle apparaît sur votre profil et sur vos trajets proposés.", { type: "succes", titre: avait ? "Photo de profil changée" : "Photo de profil ajoutée" });
+}
+
+/** Retire la photo après confirmation : les initiales la remplacent. */
+async function retirerPhoto() {
+  const confirme = await confirmer({
+    titre: "Retirer votre photo ?",
+    message: "Vos initiales la remplaceront sur votre profil et sur vos trajets proposés.",
+    libelleConfirmer: "Retirer la photo",
+    libelleAnnuler: "Garder la photo",
+    danger: true,
+  });
+  if (!confirme) {
+    return;
+  }
+  const resultat = enregistrerPhotoProfil(null);
+  if (!resultat.ok) {
+    notifier(resultat.message, { type: "erreur", titre: "Photo non retirée" });
+    return;
+  }
+  effacerErreurChamp(elProfil.fichierPhoto);
+  afficherEnteteProfil(resultat.profil);
+  // Le bouton « Retirer » disparaît : le focus passe au choix d'une nouvelle photo.
+  elProfil.fichierPhoto.focus();
+  notifier("Vos initiales s'affichent de nouveau.", { type: "info", titre: "Photo retirée" });
+}
+
+/**
+ * Remplit le formulaire avec le profil enregistré et efface les erreurs.
+ * @param {Profil} profil
+ */
+function remplirFormulaireProfil(profil) {
+  champsProfil.prenom.value = profil.prenom;
+  champsProfil.nom.value = profil.nom;
+  champsProfil.email.value = profil.email;
+  champsProfil.telephone.value = formaterTelephone(profil.telephone);
+  radiosRole().forEach((radio) => {
+    radio.checked = radio.value === profil.role;
+  });
+  validateurProfil.effacerTout();
+  afficherResumeErreurs(elProfil.erreurs, []);
+  profilModifie = false;
+}
+
+/**
+ * Un conducteur voit ses trajets proposés avant ses réservations, dans la page
+ * comme dans le menu latéral. Les deux listes restent affichées.
+ * @param {string} role
+ */
+function ordonnerSelonRole(role) {
+  const lienMenu = (id) => document.querySelector(`.menu-lateral__lien[href="#${id}"]`).parentElement;
+  const paires = [
+    [document.getElementById("reservations"), document.getElementById("offres")],
+    [lienMenu("reservations"), lienMenu("offres")],
+  ];
+  for (const [reservations, offres] of paires) {
+    const [premier, second] = role === "conducteur" ? [offres, reservations] : [reservations, offres];
+    if (!(premier.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+      second.before(premier);
+    }
+  }
+}
+
+/**
+ * Applique un profil à toute la page : section profil, en-tête du site, ordre des listes.
+ * @param {Profil} profil
+ */
+function appliquerProfil(profil) {
+  remplirFormulaireProfil(profil);
+  afficherEnteteProfil(profil);
+  appliquerRole(profil.role);
+  ordonnerSelonRole(profil.role);
+}
+
+/**
+ * Explique l'effet d'un changement de rôle.
+ * @param {string} avant
+ * @param {string} apres
+ * @returns {string} "" si l'affichage ne change pas.
+ */
+function effetChangementRole(avant, apres) {
+  if (avant === apres || (avant !== "conducteur" && apres !== "conducteur")) {
+    return "";
+  }
+  return apres === "conducteur"
+    ? "« Proposer un trajet » est mis en avant et vos trajets proposés s'affichent en premier."
+    : "« Rechercher un trajet » est de nouveau mis en avant et vos réservations s'affichent en premier.";
+}
+
+/** Vérifie puis enregistre le profil. */
+function envoyerProfil(evenement) {
+  evenement.preventDefault();
+  const erreurs = validateurProfil.validerTout();
+  afficherResumeErreurs(elProfil.erreurs, erreurs);
+  if (erreurs.length > 0) {
+    erreurs[0].champ.focus();
+    return;
+  }
+
+  const roleAvant = lireProfil().role;
+  const radioCoche = radiosRole().find((radio) => radio.checked);
+  const resultat = enregistrerProfil({
+    prenom: champsProfil.prenom.value.trim().replace(/\s+/g, " "),
+    nom: champsProfil.nom.value.trim().replace(/\s+/g, " "),
+    email: champsProfil.email.value.trim(),
+    telephone: telephoneCourt(champsProfil.telephone.value),
+    role: radioCoche ? radioCoche.value : ROLE_PAR_DEFAUT,
+  });
+  if (!resultat.ok) {
+    notifier(resultat.message, { type: "erreur", titre: "Profil non enregistré" });
+    return;
+  }
+
+  appliquerProfil(resultat.profil);
+  actualiserTableauDeBord();
+  const details = [];
+  if (resultat.offresMisesAJour > 0) {
+    details.push(`${pluriel(resultat.offresMisesAJour, "offre à venir affiche", "offres à venir affichent")} vos nouvelles coordonnées.`);
+  }
+  const effetRole = effetChangementRole(roleAvant, resultat.profil.role);
+  if (effetRole) {
+    details.push(effetRole);
+  }
+  notifier(details.length ? details.join(" ") : "Vos prochaines réservations et annonces seront préremplies avec ces coordonnées.", { type: "succes", titre: "Profil enregistré" });
 }
 
 /* --- Menu latéral : section courante ---------------------------------------------------- */
@@ -593,6 +1005,8 @@ function initialiserMenuLateral() {
 
 function initialiserMesTrajets() {
   afficherHypotheses();
+  // Le profil fixe l'ordre des listes avant que le menu latéral ne repère les sections.
+  appliquerProfil(lireProfil());
   actualiserTableauDeBord();
   initialiserMenuLateral();
 
@@ -622,6 +1036,14 @@ function initialiserMesTrajets() {
     }
   });
   document.getElementById("btn-reinitialiser-demo").addEventListener("click", demanderReinitialisation);
+  elMes.btnExportJson.addEventListener("click", () => exporterDonnees("json"));
+  elMes.btnExportCsv.addEventListener("click", () => exporterDonnees("csv"));
+  elProfil.formulaire.addEventListener("submit", envoyerProfil);
+  elProfil.fichierPhoto.addEventListener("change", changerPhoto);
+  elProfil.btnRetirerPhoto.addEventListener("click", retirerPhoto);
+  elProfil.formulaire.addEventListener("input", () => {
+    profilModifie = true;
+  });
 
   // L'histogramme suit la largeur de sa zone ; les données d'un autre onglet sont reprises.
   let largeurPrecedente = elMes.graphiqueCO2.clientWidth;
@@ -635,6 +1057,18 @@ function initialiserMesTrajets() {
     }).observe(elMes.graphiqueCO2);
   }
   window.addEventListener("storage", actualiserTableauDeBord);
+  // Profil changé dans un autre onglet : la saisie en cours n'est jamais écrasée.
+  window.addEventListener("storage", (evenement) => {
+    if (evenement.key !== CLES_STOCKAGE.profil && evenement.key !== null) {
+      return;
+    }
+    const profil = lireProfil();
+    afficherEnteteProfil(profil);
+    ordonnerSelonRole(profil.role);
+    if (!profilModifie) {
+      remplirFormulaireProfil(profil);
+    }
+  });
 }
 
 initialiserMesTrajets();
