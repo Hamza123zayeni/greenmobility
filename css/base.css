@@ -1,0 +1,433 @@
+/* ==========================================================================
+   GreenMobility — css/base.css
+   Fondations communes aux 5 pages :
+   1. Polices auto-hébergées (fonctionnent hors ligne)
+   2. Design system : variables CSS (couleurs, typographie, espacements…)
+   3. Réinitialisation des styles du navigateur
+   4. Typographie de base et focus visible
+   5. Classes utilitaires d'accessibilité
+   ========================================================================== */
+
+/* --- 1. Polices (licence SIL OFL, voir assets/fonts) ---------------------- */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-latin-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../assets/fonts/poppins-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../assets/fonts/poppins-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../assets/fonts/poppins-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Polices de repli ajustées : Arial agrandi aux proportions d'Inter et de Poppins.
+   Le texte garde presque la même largeur quand la vraie police arrive, donc
+   les titres ne changent pas de nombre de lignes (pas de saut de mise en page). */
+@font-face {
+  font-family: "Inter Repli";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  font-weight: 100 500;
+  size-adjust: 105.8%;
+  ascent-override: 91.6%;
+  descent-override: 22.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Repli";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 600 900;
+  size-adjust: 101.3%;
+  ascent-override: 95.6%;
+  descent-override: 23.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Poppins Repli";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  font-weight: 100 500;
+  size-adjust: 112%;
+  ascent-override: 93.8%;
+  descent-override: 31.3%;
+  line-gap-override: 8.9%;
+}
+
+@font-face {
+  font-family: "Poppins Repli";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 600 900;
+  size-adjust: 106%;
+  ascent-override: 99.1%;
+  descent-override: 33%;
+  line-gap-override: 9.4%;
+}
+
+/* --- 2. Design system ----------------------------------------------------- */
+
+:root {
+  /* Palette officielle « White & Blue » */
+  --bleu: #2563eb;
+  --bleu-fonce: #1e40af;
+  --marine: #172554;
+  --bleu-clair: #eff6ff;
+  --bleu-ciel: #dbeafe;
+  --blanc: #ffffff;
+  --fond: #f8fafc;
+  --surface: #ffffff;
+  --texte: #0f172a;
+  --texte-doux: #64748b;
+  --bordure: #e2e8f0;
+  --succes: #16a34a;
+  --alerte: #f59e0b;
+  --danger: #dc2626;
+
+  /* Nuances dérivées pour l'accessibilité (contraste WCAG 2.2 AA) */
+  --texte-doux-renforce: #475569; /* texte secondaire sur fond bleu clair */
+  --bordure-forte: #cbd5e1;       /* bordures de boutons secondaires */
+  --bordure-champ: #8492a6;       /* contour des champs : 3,2:1 sur blanc */
+  --succes-fonce: #166534;
+  --succes-clair: #dcfce7;
+  --alerte-fonce: #92400e;
+  --alerte-clair: #fef3c7;
+  --danger-fonce: #991b1b;
+  --danger-clair: #fee2e2;
+  --neutre-fonce: #334155;
+  --neutre-clair: #f1f5f9;
+  --anneau-focus: rgb(37 99 235 / 0.35);
+
+  /* Typographie */
+  --police-titre: "Poppins", "Poppins Repli", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --police-texte: "Inter", "Inter Repli", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --police-code: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  --taille-xs: 0.75rem;     /* 12 px */
+  --taille-sm: 0.875rem;    /* 14 px */
+  --taille-base: 1rem;      /* 16 px */
+  --taille-lg: 1.125rem;    /* 18 px */
+  --taille-xl: 1.25rem;     /* 20 px */
+  --taille-2xl: 1.5rem;     /* 24 px */
+  --taille-3xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);   /* 28 → 36 px */
+  --taille-4xl: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);     /* 34 → 56 px */
+  --interligne-serre: 1.2;
+  --interligne: 1.6;
+
+  /* Espacements : échelle de 4 px */
+  --esp-1: 0.25rem;   /* 4 */
+  --esp-2: 0.5rem;    /* 8 */
+  --esp-3: 0.75rem;   /* 12 */
+  --esp-4: 1rem;      /* 16 */
+  --esp-5: 1.25rem;   /* 20 */
+  --esp-6: 1.5rem;    /* 24 */
+  --esp-8: 2rem;      /* 32 */
+  --esp-10: 2.5rem;   /* 40 */
+  --esp-12: 3rem;     /* 48 */
+  --esp-16: 4rem;     /* 64 */
+  --esp-20: 5rem;     /* 80 */
+
+  /* Rayons */
+  --rayon-sm: 0.5rem;    /* 8 */
+  --rayon-md: 0.625rem;  /* 10 : boutons, champs */
+  --rayon-lg: 1rem;      /* 16 : cartes */
+  --rayon-xl: 1.5rem;    /* 24 : grands blocs */
+  --rayon-rond: 999px;
+
+  /* Ombres discrètes */
+  --ombre-xs: 0 1px 2px rgb(15 23 42 / 0.05);
+  --ombre-sm: 0 1px 3px rgb(15 23 42 / 0.07), 0 1px 2px rgb(15 23 42 / 0.04);
+  --ombre-md: 0 4px 6px -2px rgb(15 23 42 / 0.05), 0 12px 24px -6px rgb(15 23 42 / 0.1);
+  --ombre-lg: 0 24px 48px -12px rgb(15 23 42 / 0.18);
+
+  /* Animations */
+  --duree-rapide: 150ms;
+  --duree: 200ms;
+  --duree-lente: 400ms;
+  --courbe: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Mise en page */
+  --largeur-max: 77.5rem;  /* 1240 px de contenu */
+  --marge: 1rem;
+  --hauteur-entete: 4rem;  /* 64 px ; ajustée selon l'écran */
+
+  /* Contrôles natifs (calendrier, curseur, cases) aux couleurs du site, en thème clair */
+  color-scheme: light;
+  accent-color: var(--bleu);
+}
+
+/* Tablette et petit ordinateur : le menu passe sur une deuxième ligne */
+@media (min-width: 768px) {
+  :root {
+    --marge: 1.5rem;
+    --hauteur-entete: 7rem;
+  }
+}
+
+/* Grand ordinateur : en-tête sur une seule ligne */
+@media (min-width: 1280px) {
+  :root {
+    --marge: 2rem;
+    --hauteur-entete: 4.5rem;
+  }
+}
+
+/* --- 3. Réinitialisation ---------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* WCAG 2.2 « focus non masqué » : rien ne passe sous l'en-tête fixe */
+  scroll-padding-top: calc(var(--hauteur-entete) + var(--esp-4));
+  /* La place de la barre de défilement reste réservée : rien ne bouge à l'ouverture d'une modale. */
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--bordure-champ) var(--fond);
+}
+
+img,
+svg,
+picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+textarea {
+  caret-color: var(--bleu);
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  overflow-wrap: break-word;
+}
+
+ul[class],
+ol[class] {
+  list-style: none;
+  padding: 0;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+/* L'attribut hidden l'emporte toujours, même sur un display défini ailleurs. */
+[hidden] {
+  display: none !important;
+}
+
+/* --- 4. Typographie et focus ------------------------------------------------- */
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: var(--police-texte);
+  font-size: var(--taille-base);
+  line-height: var(--interligne);
+  color: var(--texte);
+  background-color: var(--fond);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* min-height : le pied de page reste sous la ligne de flottaison pendant que
+   JavaScript remplit la page, ce qui évite un saut de mise en page (CLS). */
+main {
+  flex: 1;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--police-titre);
+  font-weight: 600;
+  line-height: var(--interligne-serre);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--texte);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--bleu);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--bleu-fonce);
+}
+
+strong {
+  font-weight: 600;
+}
+
+::selection {
+  background-color: var(--bleu-ciel);
+  color: var(--texte);
+}
+
+/* Focus visible uniquement au clavier, identique partout */
+:focus-visible {
+  outline: 3px solid var(--bleu);
+  outline-offset: 2px;
+}
+
+main:focus,
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* --- 5. Accessibilité --------------------------------------------------------- */
+
+/* Texte lu par les lecteurs d'écran mais invisible à l'écran. */
+.visuellement-masque {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Lien « Aller au contenu » : visible seulement quand il reçoit le focus. */
+.lien-evitement {
+  position: fixed;
+  top: var(--esp-3);
+  left: var(--esp-3);
+  z-index: 1000;
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--rayon-md);
+  background-color: var(--marine);
+  color: var(--blanc);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--duree) var(--courbe);
+}
+
+.lien-evitement:focus {
+  transform: translateY(0);
+  color: var(--blanc);
+}
+
+/* Message affiché seulement si JavaScript est désactivé */
+.noscript {
+  padding: var(--esp-3) var(--esp-4);
+  border-bottom: 1px solid var(--danger);
+  background-color: var(--danger-clair);
+  color: var(--danger-fonce);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Bloque le défilement de la page quand une modale est ouverte. */
+.defilement-bloque {
+  overflow: hidden;
+}
+
+/* Impression (par exemple une confirmation de réservation) : le contenu seul */
+@media print {
+  .lien-evitement,
+  .noscript,
+  .entete,
+  .pied,
+  .toasts,
+  .tableau-bord__barre,
+  .filtres,
+  .carrousel__controles,
+  .btn {
+    display: none !important;
+  }
+
+  body {
+    background-color: var(--blanc);
+  }
+
+  .carte {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+/* Préférence « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

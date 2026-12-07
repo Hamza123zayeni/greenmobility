@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Réserver un trajet — GreenMobility</title>
+  <meta name="description" content="Réservez une ou plusieurs places sur un trajet de covoiturage étudiant : récapitulatif, total en dinars et confirmation simulée, sans paiement.">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/reserver.js" defer></script>
+</head>
+<body class="page page--reserver">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <noscript><p class="noscript">GreenMobility a besoin de JavaScript pour afficher les trajets, réserver et enregistrer vos données. Activez-le dans votre navigateur pour utiliser la démonstration.</p></noscript>
+
+  <header class="entete" data-entete>
+    <div class="conteneur entete__conteneur">
+      <a class="logo" href="index.html">
+        <img class="logo__icone" src="assets/img/logo.svg" alt="" width="40" height="40">
+        <span class="logo__texte">Green<span class="logo__accent">Mobility</span></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu-principal">
+          <span class="nav__burger-barres" aria-hidden="true"></span>
+          <span class="visuellement-masque">Menu</span>
+        </button>
+        <ul class="nav__liste" id="menu-principal">
+          <li class="nav__element"><a class="nav__lien" href="index.html">Accueil</a></li>
+          <li class="nav__element"><a class="nav__lien" href="rechercher.html">Rechercher un trajet</a></li>
+          <li class="nav__element"><a class="nav__lien" href="proposer.html">Proposer un trajet</a></li>
+          <li class="nav__element"><a class="nav__lien" href="reserver.html" aria-current="page">Réserver</a></li>
+          <li class="nav__element"><a class="nav__lien" href="mes-trajets.html">Mes trajets et statistiques</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--primaire btn--petit entete__cta" href="rechercher.html">
+        <span class="icone icone--loupe" aria-hidden="true"></span>
+        Rechercher un trajet
+      </a>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <section class="entete-page" aria-labelledby="titre-page">
+      <div class="conteneur">
+        <h1 class="entete-page__titre" id="titre-page">Réserver un trajet</h1>
+        <p class="entete-page__intro">Choisissez le nombre de places, renseignez vos coordonnées et vérifiez le total avant de confirmer.</p>
+      </div>
+    </section>
+
+    <div class="conteneur">
+      <!-- Choix d'un trajet : affiché sans identifiant valide dans l'URL -->
+      <section class="choix-trajet" id="choix-trajet" aria-labelledby="choix-titre" hidden>
+        <div class="alerte alerte--info" id="choix-message" role="status"></div>
+        <div class="section__entete section__entete--ligne">
+          <h2 class="section__titre" id="choix-titre">Choisissez un trajet disponible</h2>
+          <a class="lien-fleche" href="rechercher.html">
+            Rechercher avec des filtres
+            <span class="icone icone--fleche-droite" aria-hidden="true"></span>
+          </a>
+        </div>
+        <ul class="grille-trajets" id="choix-liste" aria-labelledby="choix-titre"></ul>
+      </section>
+
+      <!-- Réservation du trajet sélectionné -->
+      <div class="disposition-reservation" id="zone-reservation" hidden>
+        <div class="disposition-reservation__principal">
+          <section class="carte detail-trajet" aria-labelledby="detail-titre">
+            <h2 class="carte__titre" id="detail-titre">Votre trajet</h2>
+            <div id="detail-trajet"></div>
+          </section>
+
+          <div class="alerte alerte--alerte" id="alerte-blocage" role="alert" hidden></div>
+
+          <form class="carte formulaire" id="form-reservation" novalidate aria-labelledby="form-reservation-titre">
+            <h2 class="carte__titre" id="form-reservation-titre">Vos informations</h2>
+            <div class="alerte alerte--erreur" id="resume-erreurs" role="alert" tabindex="-1" hidden></div>
+            <fieldset class="groupe-champs">
+              <legend class="groupe-champs__legende"><span class="groupe-champs__pictogramme" aria-hidden="true"><span class="icone icone--utilisateur"></span></span>Passager</legend>
+              <div class="groupe-champs__grille">
+                <div class="champ">
+                  <label class="champ__label" for="nom">Nom <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                  <input class="champ__saisie" type="text" id="nom" name="nom" autocomplete="family-name" maxlength="50" required aria-describedby="nom-erreur">
+                  <p class="champ__erreur" id="nom-erreur"></p>
+                </div>
+                <div class="champ">
+                  <label class="champ__label" for="prenom">Prénom <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                  <input class="champ__saisie" type="text" id="prenom" name="prenom" autocomplete="given-name" maxlength="50" required aria-describedby="prenom-erreur">
+                  <p class="champ__erreur" id="prenom-erreur"></p>
+                </div>
+                <div class="champ">
+                  <label class="champ__label" for="email">Adresse e-mail <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                  <input class="champ__saisie" type="email" id="email" name="email" autocomplete="email" maxlength="100" required aria-describedby="email-aide email-erreur">
+                  <p class="champ__aide" id="email-aide">Une seule réservation par adresse et par trajet.</p>
+                  <p class="champ__erreur" id="email-erreur"></p>
+                </div>
+                <div class="champ">
+                  <label class="champ__label" for="telephone">Téléphone <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                  <input class="champ__saisie" type="tel" id="telephone" name="telephone" autocomplete="tel" inputmode="tel" maxlength="17" required aria-describedby="telephone-aide telephone-erreur">
+                  <p class="champ__aide" id="telephone-aide">8 chiffres, +216 facultatif. Exemple : 22 123 456</p>
+                  <p class="champ__erreur" id="telephone-erreur"></p>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="groupe-champs">
+              <legend class="groupe-champs__legende"><span class="groupe-champs__pictogramme" aria-hidden="true"><span class="icone icone--places"></span></span>Places</legend>
+              <div class="champ">
+                <label class="champ__label" for="places">Nombre de places <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                <div class="stepper">
+                  <button class="stepper__bouton" type="button" data-stepper="moins" aria-controls="places">
+                    <span class="icone icone--moins" aria-hidden="true"></span>
+                    <span class="visuellement-masque">Retirer une place</span>
+                  </button>
+                  <input class="champ__saisie stepper__saisie" type="number" id="places" name="places" min="1" max="4" step="1" value="1" inputmode="numeric" required aria-describedby="places-aide places-erreur">
+                  <button class="stepper__bouton" type="button" data-stepper="plus" aria-controls="places">
+                    <span class="icone icone--plus" aria-hidden="true"></span>
+                    <span class="visuellement-masque">Ajouter une place</span>
+                  </button>
+                </div>
+                <p class="champ__aide" id="places-aide"></p>
+                <p class="champ__erreur" id="places-erreur"></p>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+
+        <aside class="recap-reservation" aria-labelledby="recap-titre">
+          <div class="carte recap-reservation__carte">
+            <h2 class="carte__titre" id="recap-titre">Récapitulatif</h2>
+            <dl class="recap-reservation__liste">
+              <div class="recap-reservation__ligne">
+                <dt>Trajet</dt>
+                <dd id="recap-trajet">—</dd>
+              </div>
+              <div class="recap-reservation__ligne">
+                <dt>Départ</dt>
+                <dd id="recap-date">—</dd>
+              </div>
+              <div class="recap-reservation__ligne">
+                <dt>Quantité</dt>
+                <dd id="recap-quantite">—</dd>
+              </div>
+              <div class="recap-reservation__ligne">
+                <dt>Prix par place</dt>
+                <dd id="recap-prix">—</dd>
+              </div>
+            </dl>
+            <div class="recap-reservation__total">
+              <span>Total</span>
+              <strong id="recap-total" aria-live="polite">—</strong>
+            </div>
+            <ul class="recap-reservation__impact">
+              <li>
+                <span class="icone icone--piece" aria-hidden="true"></span>
+                <span>Économie estimée : <strong id="recap-economie">—</strong></span>
+              </li>
+              <li>
+                <span class="icone icone--feuille" aria-hidden="true"></span>
+                <span>CO₂ évité : <strong id="recap-co2">—</strong></span>
+              </li>
+            </ul>
+            <button class="btn btn--primaire btn--grand btn--bloc" type="submit" form="form-reservation" id="btn-confirmer">
+              <span class="icone icone--check" aria-hidden="true"></span>
+              Confirmer la réservation
+            </button>
+            <p class="mention-demo mention-demo--centree">
+              <span class="icone icone--info" aria-hidden="true"></span>
+              Réservation simulée : aucun paiement n'est effectué.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Confirmation de la réservation -->
+      <section class="carte panneau-etape confirmation" id="confirmation-reservation" aria-labelledby="confirmation-titre" tabindex="-1" hidden>
+        <span class="confirmation__icone"><span class="icone icone--check" aria-hidden="true"></span></span>
+        <h2 class="panneau-etape__titre" id="confirmation-titre">Réservation confirmée</h2>
+        <p class="confirmation__reference">Référence : <strong class="reference" id="confirmation-reference"></strong></p>
+        <dl class="liste-definitions liste-definitions--compacte" id="confirmation-details"></dl>
+        <p class="mention-demo mention-demo--centree">
+          <span class="icone icone--info" aria-hidden="true"></span>
+          Réservation simulée : aucun paiement n'est effectué. Le règlement se fait directement avec le conducteur.
+        </p>
+        <div class="panneau-etape__actions">
+          <a class="btn btn--primaire" href="mes-trajets.html#reservations">Voir mes réservations</a>
+          <a class="btn btn--secondaire" href="rechercher.html">Rechercher un autre trajet</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied__grille">
+      <div class="pied__marque">
+        <a class="logo logo--pied" href="index.html">
+          <img class="logo__icone" src="assets/img/logo.svg" alt="" width="40" height="40">
+          <span class="logo__texte">Green<span class="logo__accent">Mobility</span></span>
+        </a>
+        <p class="pied__texte">La plateforme de covoiturage des étudiants : partagez la route, divisez les frais, réduisez votre empreinte carbone.</p>
+      </div>
+      <nav class="pied__nav" aria-label="Plan du site">
+        <h2 class="pied__titre">Navigation</h2>
+        <ul class="pied__liste">
+          <li><a class="pied__lien" href="index.html">Accueil</a></li>
+          <li><a class="pied__lien" href="rechercher.html">Rechercher un trajet</a></li>
+          <li><a class="pied__lien" href="proposer.html">Proposer un trajet</a></li>
+          <li><a class="pied__lien" href="reserver.html">Réserver</a></li>
+          <li><a class="pied__lien" href="mes-trajets.html">Mes trajets et statistiques</a></li>
+        </ul>
+      </nav>
+      <div class="pied__info">
+        <h2 class="pied__titre">À propos du projet</h2>
+        <p class="pied__texte">Projet universitaire, Polytechnique Sousse, année 2026–2027.</p>
+        <p class="pied__demo">
+          <span class="icone icone--info" aria-hidden="true"></span>
+          <span><strong>Démonstration :</strong> données fictives enregistrées uniquement dans ce navigateur. Aucune réservation ni aucun paiement réel.</span>
+        </p>
+      </div>
+    </div>
+    <div class="conteneur pied__bas">
+      <p>© 2026 GreenMobility · Sujet 02, module de développement web.</p>
+    </div>
+  </footer>
+</body>
+</html>

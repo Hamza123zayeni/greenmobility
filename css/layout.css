@@ -1,0 +1,550 @@
+/* ==========================================================================
+   GreenMobility — css/layout.css
+   Mise en page commune aux 5 pages (approche mobile d'abord).
+   1. Conteneur
+   2. En-tête fixe et navigation
+   3. Pied de page
+   4. En-têtes de page et sections
+   5. Dispositions en colonnes (recherche, formulaire, réservation, tableau de bord)
+      Sur mobile, colonne unique minmax(0, 1fr) : un long texte insécable ne
+      peut pas élargir la page.
+   Points de rupture : 640, 768, 1024, 1280 et 1440 px.
+   ========================================================================== */
+
+/* --- 1. Conteneur ----------------------------------------------------------- */
+
+.conteneur {
+  width: 100%;
+  max-width: calc(var(--largeur-max) + 2 * var(--marge));
+  margin-inline: auto;
+  padding-inline: var(--marge);
+}
+
+/* --- 2. En-tête fixe ---------------------------------------------------------- */
+
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: rgb(255 255 255 / 0.92);
+  border-bottom: 1px solid var(--bordure);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+  transition: box-shadow var(--duree) var(--courbe);
+}
+
+/* Ombre légère ajoutée par ui.js dès que la page défile */
+.entete--defile {
+  box-shadow: 0 8px 24px -12px rgb(15 23 42 / 0.18);
+}
+
+.entete__conteneur {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  min-height: var(--hauteur-entete);
+}
+
+/* Logo */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-right: auto;
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.logo__icone {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.logo__texte {
+  font-family: var(--police-titre);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--texte);
+}
+
+.logo__accent {
+  color: var(--bleu);
+}
+
+/* Bouton « Rechercher un trajet » : masqué sur mobile (présent dans le menu).
+   Sélecteur à deux classes pour primer sur .btn (components.css, chargé après). */
+.entete .entete__cta {
+  display: none;
+  flex-shrink: 0;
+}
+
+/* Bouton burger */
+.nav__burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--bordure-forte);
+  border-radius: var(--rayon-md);
+  background-color: var(--surface);
+  transition: border-color var(--duree) var(--courbe), background-color var(--duree) var(--courbe);
+}
+
+.nav__burger:hover {
+  border-color: var(--bleu);
+  background-color: var(--bleu-clair);
+}
+
+.nav__burger-barres,
+.nav__burger-barres::before,
+.nav__burger-barres::after {
+  display: block;
+  width: 1.125rem;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--texte);
+  transition: transform var(--duree) var(--courbe), background-color var(--duree) var(--courbe);
+}
+
+.nav__burger-barres {
+  position: relative;
+}
+
+.nav__burger-barres::before,
+.nav__burger-barres::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.nav__burger-barres::before {
+  top: -6px;
+}
+
+.nav__burger-barres::after {
+  top: 6px;
+}
+
+.nav__burger[aria-expanded="true"] .nav__burger-barres {
+  background-color: transparent;
+}
+
+.nav__burger[aria-expanded="true"] .nav__burger-barres::before {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.nav__burger[aria-expanded="true"] .nav__burger-barres::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* Menu déroulant mobile */
+.nav__liste {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  padding: var(--esp-3) var(--marge) var(--esp-5);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--bordure);
+  box-shadow: 0 16px 24px -12px rgb(15 23 42 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.5rem);
+  transition: opacity var(--duree) var(--courbe), transform var(--duree) var(--courbe), visibility 0s linear var(--duree);
+}
+
+.nav--ouvert .nav__liste {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.nav__lien {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--rayon-md);
+  font-weight: 500;
+  color: var(--texte);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
+}
+
+.nav__lien:hover {
+  background-color: var(--neutre-clair);
+  color: var(--texte);
+}
+
+.nav__lien[aria-current="page"] {
+  background-color: var(--bleu-clair);
+  color: var(--bleu-fonce);
+  font-weight: 600;
+}
+
+/* Tablette et petit ordinateur : menu horizontal sur une deuxième ligne */
+@media (min-width: 768px) {
+  .entete__conteneur {
+    flex-wrap: wrap;
+    row-gap: var(--esp-1);
+    padding-block: 0.625rem var(--esp-2);
+  }
+
+  .entete .entete__cta {
+    display: inline-flex;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+  }
+
+  .nav__burger {
+    display: none;
+  }
+
+  .nav__liste {
+    position: static;
+    flex-direction: row;
+    gap: var(--esp-1);
+    margin-inline: calc(-1 * var(--esp-3));
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav__lien {
+    min-height: 2.75rem;
+    padding: var(--esp-2) var(--esp-3);
+    font-size: 0.9375rem;
+  }
+}
+
+/* Grand ordinateur : tout l'en-tête sur une ligne */
+@media (min-width: 1280px) {
+  .entete__conteneur {
+    flex-wrap: nowrap;
+    gap: var(--esp-6);
+    padding-block: 0;
+  }
+
+  .logo {
+    margin-right: 0;
+  }
+
+  .nav {
+    order: 0;
+    flex: 1;
+    width: auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  .nav__liste {
+    margin-inline: 0;
+    overflow: visible;
+  }
+
+  .nav__lien {
+    padding-inline: 0.625rem;
+  }
+}
+
+/* --- 3. Pied de page ---------------------------------------------------------- */
+
+.pied {
+  padding-top: var(--esp-16);
+  background-color: var(--marine);
+  color: var(--bordure-forte);
+}
+
+.pied :focus-visible {
+  outline-color: var(--blanc);
+}
+
+.pied__grille {
+  display: grid;
+  gap: var(--esp-10);
+}
+
+.pied .logo__texte {
+  color: var(--blanc);
+}
+
+.pied .logo__accent {
+  color: var(--bleu-ciel);
+}
+
+.pied__texte {
+  margin-top: var(--esp-3);
+  max-width: 42ch;
+  font-size: 0.9375rem;
+  color: var(--bordure-forte);
+}
+
+.pied__titre {
+  margin-bottom: var(--esp-3);
+  font-family: var(--police-texte);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blanc);
+}
+
+.pied__lien {
+  display: inline-block;
+  padding-block: var(--esp-2);
+  font-size: 0.9375rem;
+  color: var(--bordure-forte);
+  text-decoration: none;
+}
+
+.pied__lien:hover {
+  color: var(--blanc);
+  text-decoration: underline;
+}
+
+.pied__demo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  margin-top: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: var(--rayon-md);
+  background-color: rgb(255 255 255 / 0.06);
+  font-size: var(--taille-sm);
+  color: var(--bordure);
+}
+
+.pied__demo strong {
+  color: var(--blanc);
+}
+
+.pied__demo .icone {
+  margin-top: 2px;
+  color: var(--bleu-ciel);
+}
+
+.pied__bas {
+  margin-top: var(--esp-12);
+  padding-block: var(--esp-5);
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  font-size: 0.8125rem;
+  color: #94a3b8;
+}
+
+@media (min-width: 768px) {
+  .pied__grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pied__marque {
+    grid-column: 1 / -1;
+  }
+
+  .pied__lien {
+    padding-block: var(--esp-1);
+  }
+}
+
+@media (min-width: 1024px) {
+  .pied__grille {
+    grid-template-columns: 1.5fr 1fr 1.4fr;
+  }
+
+  .pied__marque {
+    grid-column: auto;
+  }
+}
+
+/* --- 4. En-têtes de page et sections --------------------------------------- */
+
+.entete-page {
+  padding-block: var(--esp-10) var(--esp-8);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.entete-page__titre {
+  font-size: var(--taille-3xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.entete-page__intro {
+  max-width: 62ch;
+  margin-top: var(--esp-3);
+  font-size: var(--taille-lg);
+  color: var(--texte-doux);
+}
+
+.section {
+  padding-block: var(--esp-12);
+}
+
+.section--alt {
+  background-color: var(--surface);
+  border-block: 1px solid var(--bordure);
+}
+
+.section--compacte {
+  padding-block: var(--esp-8) var(--esp-12);
+}
+
+.section__entete {
+  max-width: 40rem;
+  margin-bottom: var(--esp-8);
+}
+
+.section__entete--ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-4) var(--esp-6);
+  max-width: none;
+}
+
+.section__titre {
+  font-size: var(--taille-3xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section__intro {
+  margin-top: var(--esp-3);
+  font-size: var(--taille-lg);
+  color: var(--texte-doux);
+}
+
+@media (min-width: 1024px) {
+  .entete-page {
+    padding-block: var(--esp-12) var(--esp-10);
+  }
+
+  .section {
+    padding-block: var(--esp-20);
+  }
+}
+
+/* --- 5. Dispositions en colonnes ------------------------------------------- */
+
+/* Rechercher : filtres + résultats */
+.disposition-recherche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-6);
+  padding-block: var(--esp-8) var(--esp-16);
+}
+
+/* Proposer : formulaire + aperçu */
+.disposition-formulaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-8);
+  padding-bottom: var(--esp-16);
+}
+
+.disposition-formulaire__principal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+  min-width: 0;
+}
+
+/* Réserver : formulaire + récapitulatif */
+.disposition-reservation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-6);
+  padding-block: var(--esp-8) var(--esp-16);
+}
+
+.disposition-reservation__principal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+  min-width: 0;
+}
+
+/* Mes trajets : menu latéral + contenu */
+.tableau-bord {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-6);
+  padding-block: var(--esp-6) var(--esp-16);
+}
+
+.tableau-bord__contenu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .disposition-recherche {
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--esp-8);
+  }
+
+  .disposition-formulaire {
+    grid-template-columns: minmax(0, 1fr) 21.25rem;
+    align-items: start;
+  }
+
+  .disposition-reservation {
+    grid-template-columns: minmax(0, 1fr) 23.75rem;
+    align-items: start;
+    gap: var(--esp-8);
+  }
+
+  /* La barre latérale occupe toute la hauteur, à gauche du titre et du contenu. */
+  .tableau-bord {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-areas:
+      "barre entete"
+      "barre contenu";
+    align-items: start;
+    gap: var(--esp-6) var(--esp-10);
+    padding-top: var(--esp-10);
+  }
+
+  .tableau-bord__entete {
+    grid-area: entete;
+  }
+
+  .tableau-bord__barre {
+    grid-area: barre;
+  }
+
+  .tableau-bord__contenu {
+    grid-area: contenu;
+  }
+
+  /* Colonnes latérales qui restent visibles au défilement */
+  .filtres,
+  .apercu,
+  .recap-reservation,
+  .tableau-bord__barre {
+    position: sticky;
+    top: calc(var(--hauteur-entete) + var(--esp-6));
+  }
+}

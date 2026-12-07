@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes trajets et statistiques — GreenMobility</title>
+  <meta name="description" content="Tableau de bord GreenMobility : vos réservations, vos trajets proposés, vos dépenses, vos économies et le CO₂ évité grâce au covoiturage.">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/mes-trajets.js" defer></script>
+</head>
+<body class="page page--mes-trajets">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <noscript><p class="noscript">GreenMobility a besoin de JavaScript pour afficher les trajets, réserver et enregistrer vos données. Activez-le dans votre navigateur pour utiliser la démonstration.</p></noscript>
+
+  <header class="entete" data-entete>
+    <div class="conteneur entete__conteneur">
+      <a class="logo" href="index.html">
+        <img class="logo__icone" src="assets/img/logo.svg" alt="" width="40" height="40">
+        <span class="logo__texte">Green<span class="logo__accent">Mobility</span></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu-principal">
+          <span class="nav__burger-barres" aria-hidden="true"></span>
+          <span class="visuellement-masque">Menu</span>
+        </button>
+        <ul class="nav__liste" id="menu-principal">
+          <li class="nav__element"><a class="nav__lien" href="index.html">Accueil</a></li>
+          <li class="nav__element"><a class="nav__lien" href="rechercher.html">Rechercher un trajet</a></li>
+          <li class="nav__element"><a class="nav__lien" href="proposer.html">Proposer un trajet</a></li>
+          <li class="nav__element"><a class="nav__lien" href="reserver.html">Réserver</a></li>
+          <li class="nav__element"><a class="nav__lien" href="mes-trajets.html" aria-current="page">Mes trajets et statistiques</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--primaire btn--petit entete__cta" href="rechercher.html">
+        <span class="icone icone--loupe" aria-hidden="true"></span>
+        Rechercher un trajet
+      </a>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <div class="conteneur tableau-bord">
+      <!-- Titre en premier : lu avant les outils, et affiché au-dessus d'eux sur mobile -->
+      <div class="tableau-bord__entete">
+        <h1 class="entete-page__titre">Mes trajets et statistiques</h1>
+        <p class="entete-page__intro">Suivez vos réservations, vos offres et l'impact de vos trajets partagés. Les données de démonstration sont enregistrées dans ce navigateur.</p>
+      </div>
+
+      <!-- Navigation interne du tableau de bord -->
+      <aside class="tableau-bord__barre" aria-label="Outils du tableau de bord">
+        <nav class="menu-lateral" aria-label="Sections du tableau de bord">
+          <ul class="menu-lateral__liste">
+            <li><a class="menu-lateral__lien" href="#apercu"><span class="icone icone--grille" aria-hidden="true"></span><span>Vue d'ensemble</span></a></li>
+            <li><a class="menu-lateral__lien" href="#reservations"><span class="icone icone--ticket" aria-hidden="true"></span><span>Mes réservations</span><span class="menu-lateral__compteur" id="menu-compteur-reservations"></span></a></li>
+            <li><a class="menu-lateral__lien" href="#offres"><span class="icone icone--voiture" aria-hidden="true"></span><span>Mes trajets proposés</span><span class="menu-lateral__compteur" id="menu-compteur-offres"></span></a></li>
+            <li><a class="menu-lateral__lien" href="#hypotheses"><span class="icone icone--info" aria-hidden="true"></span><span>Hypothèses de calcul</span></a></li>
+            <li><a class="menu-lateral__lien" href="#conseils"><span class="icone icone--bouclier" aria-hidden="true"></span><span>Conseils de sécurité</span></a></li>
+          </ul>
+        </nav>
+        <div class="menu-lateral__pied">
+          <a class="btn btn--primaire btn--bloc" href="proposer.html">
+            <span class="icone icone--plus" aria-hidden="true"></span>
+            Proposer un trajet
+          </a>
+          <button class="btn btn--secondaire btn--bloc" type="button" id="btn-reinitialiser-demo">
+            <span class="icone icone--recharger" aria-hidden="true"></span>
+            Réinitialiser la démo
+          </button>
+        </div>
+      </aside>
+
+      <div class="tableau-bord__contenu">
+        <!-- Indicateurs et graphiques -->
+        <section class="tableau-bord__section" id="apercu" aria-labelledby="apercu-titre" tabindex="-1">
+          <h2 class="tableau-bord__titre" id="apercu-titre">Vue d'ensemble</h2>
+          <ul class="grille-kpi">
+            <li class="carte kpi">
+              <span class="kpi__icone"><span class="icone icone--voiture" aria-hidden="true"></span></span>
+              <p class="kpi__libelle">Trajets</p>
+              <p class="kpi__valeur" id="kpi-trajets">—</p>
+              <p class="kpi__detail" id="kpi-trajets-detail"></p>
+            </li>
+            <li class="carte kpi">
+              <span class="kpi__icone"><span class="icone icone--ticket" aria-hidden="true"></span></span>
+              <p class="kpi__libelle">Dépenses simulées</p>
+              <p class="kpi__valeur" id="kpi-depenses">—</p>
+              <p class="kpi__detail" id="kpi-depenses-detail"></p>
+            </li>
+            <li class="carte kpi">
+              <span class="kpi__icone"><span class="icone icone--piece" aria-hidden="true"></span></span>
+              <p class="kpi__libelle">Économies estimées</p>
+              <p class="kpi__valeur" id="kpi-economies">—</p>
+              <p class="kpi__detail" id="kpi-economies-detail"></p>
+            </li>
+            <li class="carte kpi">
+              <span class="kpi__icone kpi__icone--succes"><span class="icone icone--feuille" aria-hidden="true"></span></span>
+              <p class="kpi__libelle">CO₂ évité</p>
+              <p class="kpi__valeur" id="kpi-co2">—</p>
+              <p class="kpi__detail" id="kpi-co2-detail"></p>
+            </li>
+          </ul>
+          <div class="grille-graphiques">
+            <article class="carte graphique" aria-labelledby="graphique-co2-titre">
+              <div class="graphique__entete">
+                <h3 class="graphique__titre" id="graphique-co2-titre">CO₂ évité par mois</h3>
+                <p class="graphique__sous-titre">En kilogrammes, trajets effectués et à venir</p>
+              </div>
+              <div class="graphique__zone" id="graphique-co2"></div>
+            </article>
+            <article class="carte graphique" aria-labelledby="graphique-depenses-titre">
+              <div class="graphique__entete">
+                <h3 class="graphique__titre" id="graphique-depenses-titre">Répartition des dépenses</h3>
+                <p class="graphique__sous-titre">Ce que vos trajets réservés auraient coûté seul en voiture</p>
+              </div>
+              <div class="graphique__zone" id="repartition-depenses"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Mes réservations -->
+        <section class="carte tableau-bord__section panneau" id="reservations" aria-labelledby="reservations-titre" tabindex="-1">
+          <div class="panneau__entete">
+            <div>
+              <h2 class="tableau-bord__titre" id="reservations-titre">Mes réservations</h2>
+              <p class="panneau__intro">Les trajets sur lesquels vous avez réservé une place.</p>
+            </div>
+            <div class="puces-filtres" role="group" aria-label="Filtrer mes réservations" data-filtres="reservations">
+              <button class="puce" type="button" aria-pressed="true" data-filtre="tous">Tous <span class="puce__compteur"></span></button>
+              <button class="puce" type="button" aria-pressed="false" data-filtre="a-venir">À venir <span class="puce__compteur"></span></button>
+              <button class="puce" type="button" aria-pressed="false" data-filtre="passes">Passés <span class="puce__compteur"></span></button>
+              <button class="puce" type="button" aria-pressed="false" data-filtre="annules">Annulés <span class="puce__compteur"></span></button>
+            </div>
+          </div>
+          <div class="tableau-donnees__conteneur">
+            <table class="tableau-donnees" id="table-reservations">
+              <caption class="visuellement-masque">Liste de mes réservations</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Référence</th>
+                  <th scope="col">Trajet</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Places</th>
+                  <th scope="col">Montant</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col"><span class="visuellement-masque">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="corps-reservations"></tbody>
+            </table>
+          </div>
+          <div class="etat-vide etat-vide--compact" id="vide-reservations" hidden>
+            <span class="etat-vide__illustration"><span class="icone icone--ticket" aria-hidden="true"></span></span>
+            <h3 class="etat-vide__titre">Aucune réservation à afficher</h3>
+            <p class="etat-vide__texte">Aucune réservation ne correspond à ce filtre.</p>
+            <a class="btn btn--primaire" href="rechercher.html">
+              <span class="icone icone--loupe" aria-hidden="true"></span>
+              Rechercher un trajet
+            </a>
+          </div>
+        </section>
+
+        <!-- Mes trajets proposés -->
+        <section class="carte tableau-bord__section panneau" id="offres" aria-labelledby="offres-titre" tabindex="-1">
+          <div class="panneau__entete">
+            <div>
+              <h2 class="tableau-bord__titre" id="offres-titre">Mes trajets proposés</h2>
+              <p class="panneau__intro">Les offres que vous avez publiées comme conducteur.</p>
+            </div>
+            <div class="puces-filtres" role="group" aria-label="Filtrer mes trajets proposés" data-filtres="offres">
+              <button class="puce" type="button" aria-pressed="true" data-filtre="tous">Tous <span class="puce__compteur"></span></button>
+              <button class="puce" type="button" aria-pressed="false" data-filtre="a-venir">À venir <span class="puce__compteur"></span></button>
+              <button class="puce" type="button" aria-pressed="false" data-filtre="passes">Passés <span class="puce__compteur"></span></button>
+              <button class="puce" type="button" aria-pressed="false" data-filtre="annules">Retirés <span class="puce__compteur"></span></button>
+            </div>
+          </div>
+          <div class="tableau-donnees__conteneur">
+            <table class="tableau-donnees" id="table-offres">
+              <caption class="visuellement-masque">Liste de mes trajets proposés</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Référence</th>
+                  <th scope="col">Trajet</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Places</th>
+                  <th scope="col">Prix</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col"><span class="visuellement-masque">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="corps-offres"></tbody>
+            </table>
+          </div>
+          <div class="etat-vide etat-vide--compact" id="vide-offres" hidden>
+            <span class="etat-vide__illustration"><span class="icone icone--voiture" aria-hidden="true"></span></span>
+            <h3 class="etat-vide__titre">Aucune offre à afficher</h3>
+            <p class="etat-vide__texte">Aucun trajet proposé ne correspond à ce filtre.</p>
+            <a class="btn btn--primaire" href="proposer.html">
+              <span class="icone icone--plus" aria-hidden="true"></span>
+              Proposer un trajet
+            </a>
+          </div>
+        </section>
+
+        <!-- Hypothèses de calcul -->
+        <section class="carte tableau-bord__section panneau hypotheses" id="hypotheses" aria-labelledby="hypotheses-titre" tabindex="-1">
+          <h2 class="tableau-bord__titre" id="hypotheses-titre">Comment ces chiffres sont calculés</h2>
+          <p class="panneau__intro">Les montants et le CO₂ évité sont des <strong>estimations indicatives</strong>, calculées dans votre navigateur à partir des hypothèses suivantes.</p>
+          <dl class="hypotheses__liste">
+            <div class="hypotheses__element">
+              <dt>Facteur d'émission d'une voiture thermique moyenne</dt>
+              <dd data-hypothese="facteurEmission">—</dd>
+            </div>
+            <div class="hypotheses__element">
+              <dt>Consommation moyenne</dt>
+              <dd data-hypothese="consommation">—</dd>
+            </div>
+            <div class="hypotheses__element">
+              <dt>Prix indicatif du carburant</dt>
+              <dd data-hypothese="prixCarburant">—</dd>
+            </div>
+            <div class="hypotheses__element">
+              <dt>Coût kilométrique d'une voiture seule</dt>
+              <dd data-hypothese="coutKm">—</dd>
+            </div>
+          </dl>
+          <div class="hypotheses__formules">
+            <p><strong>CO₂ évité</strong> = distance × facteur d'émission × places réservées</p>
+            <p><strong>Économie</strong> = max(0 ; distance × coût kilométrique − prix par place) × places</p>
+          </div>
+          <h3 class="hypotheses__sous-titre">Limites de l'estimation</h3>
+          <ul class="hypotheses__limites" id="hypotheses-limites"></ul>
+        </section>
+
+        <!-- Conseils de sécurité et informations pratiques -->
+        <section class="tableau-bord__section" id="conseils" aria-labelledby="conseils-titre" tabindex="-1">
+          <h2 class="tableau-bord__titre" id="conseils-titre">Conseils de sécurité</h2>
+          <ul class="grille-conseils">
+            <li class="carte conseil">
+              <span class="conseil__icone"><span class="icone icone--utilisateur" aria-hidden="true"></span></span>
+              <h3 class="conseil__titre">Vérifiez l'identité du conducteur</h3>
+              <p class="conseil__texte">Au rendez-vous, comparez le nom annoncé avec celui de la personne qui vous accueille.</p>
+            </li>
+            <li class="carte conseil">
+              <span class="conseil__icone"><span class="icone icone--partage" aria-hidden="true"></span></span>
+              <h3 class="conseil__titre">Partagez votre trajet avec un proche</h3>
+              <p class="conseil__texte">Envoyez l'itinéraire, l'heure de départ et la référence de réservation à une personne de confiance.</p>
+            </li>
+            <li class="carte conseil">
+              <span class="conseil__icone"><span class="icone icone--epingle" aria-hidden="true"></span></span>
+              <h3 class="conseil__titre">Retrouvez-vous dans un lieu public</h3>
+              <p class="conseil__texte">Gare, entrée de faculté, place fréquentée : évitez les points de rencontre isolés.</p>
+            </li>
+            <li class="carte conseil">
+              <span class="conseil__icone"><span class="icone icone--ceinture" aria-hidden="true"></span></span>
+              <h3 class="conseil__titre">Attachez toujours votre ceinture</h3>
+              <p class="conseil__texte">À l'avant comme à l'arrière, sur chaque trajet, même court.</p>
+            </li>
+            <li class="carte conseil">
+              <span class="conseil__icone"><span class="icone icone--horloge" aria-hidden="true"></span></span>
+              <h3 class="conseil__titre">Soyez ponctuel</h3>
+              <p class="conseil__texte">Arrivez cinq minutes en avance et prévenez le conducteur en cas de retard.</p>
+            </li>
+            <li class="carte conseil">
+              <span class="conseil__icone"><span class="icone icone--piece" aria-hidden="true"></span></span>
+              <h3 class="conseil__titre">Convenez du paiement à l'avance</h3>
+              <p class="conseil__texte">Le prix est fixé dans l'annonce : réglez en main propre, au moment convenu, sans avance en ligne.</p>
+            </li>
+          </ul>
+          <div class="carte infos-pratiques">
+            <h3 class="infos-pratiques__titre">
+              <span class="icone icone--info" aria-hidden="true"></span>
+              Informations pratiques
+            </h3>
+            <ul class="infos-pratiques__liste">
+              <li>Une réservation à venir peut être annulée depuis cette page : ses places sont rendues au conducteur.</li>
+              <li>Le nombre de places d'une offre ne peut pas descendre sous le nombre de places déjà réservées.</li>
+              <li>Retirer une offre annule automatiquement les réservations qui lui sont associées.</li>
+              <li>Toutes les données sont enregistrées dans ce navigateur : « Réinitialiser la démo » recharge le jeu de démonstration.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied__grille">
+      <div class="pied__marque">
+        <a class="logo logo--pied" href="index.html">
+          <img class="logo__icone" src="assets/img/logo.svg" alt="" width="40" height="40">
+          <span class="logo__texte">Green<span class="logo__accent">Mobility</span></span>
+        </a>
+        <p class="pied__texte">La plateforme de covoiturage des étudiants : partagez la route, divisez les frais, réduisez votre empreinte carbone.</p>
+      </div>
+      <nav class="pied__nav" aria-label="Plan du site">
+        <h2 class="pied__titre">Navigation</h2>
+        <ul class="pied__liste">
+          <li><a class="pied__lien" href="index.html">Accueil</a></li>
+          <li><a class="pied__lien" href="rechercher.html">Rechercher un trajet</a></li>
+          <li><a class="pied__lien" href="proposer.html">Proposer un trajet</a></li>
+          <li><a class="pied__lien" href="reserver.html">Réserver</a></li>
+          <li><a class="pied__lien" href="mes-trajets.html">Mes trajets et statistiques</a></li>
+        </ul>
+      </nav>
+      <div class="pied__info">
+        <h2 class="pied__titre">À propos du projet</h2>
+        <p class="pied__texte">Projet universitaire, Polytechnique Sousse, année 2026–2027.</p>
+        <p class="pied__demo">
+          <span class="icone icone--info" aria-hidden="true"></span>
+          <span><strong>Démonstration :</strong> données fictives enregistrées uniquement dans ce navigateur. Aucune réservation ni aucun paiement réel.</span>
+        </p>
+      </div>
+    </div>
+    <div class="conteneur pied__bas">
+      <p>© 2026 GreenMobility · Sujet 02, module de développement web.</p>
+    </div>
+  </footer>
+</body>
+</html>

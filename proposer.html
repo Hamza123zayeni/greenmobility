@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proposer un trajet — GreenMobility</title>
+  <meta name="description" content="Publiez un trajet de covoiturage étudiant : itinéraire, date, nombre de places et prix par place, avec récapitulatif avant publication.">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/proposer.js" defer></script>
+</head>
+<body class="page page--proposer">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <noscript><p class="noscript">GreenMobility a besoin de JavaScript pour afficher les trajets, réserver et enregistrer vos données. Activez-le dans votre navigateur pour utiliser la démonstration.</p></noscript>
+
+  <header class="entete" data-entete>
+    <div class="conteneur entete__conteneur">
+      <a class="logo" href="index.html">
+        <img class="logo__icone" src="assets/img/logo.svg" alt="" width="40" height="40">
+        <span class="logo__texte">Green<span class="logo__accent">Mobility</span></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu-principal">
+          <span class="nav__burger-barres" aria-hidden="true"></span>
+          <span class="visuellement-masque">Menu</span>
+        </button>
+        <ul class="nav__liste" id="menu-principal">
+          <li class="nav__element"><a class="nav__lien" href="index.html">Accueil</a></li>
+          <li class="nav__element"><a class="nav__lien" href="rechercher.html">Rechercher un trajet</a></li>
+          <li class="nav__element"><a class="nav__lien" href="proposer.html" aria-current="page">Proposer un trajet</a></li>
+          <li class="nav__element"><a class="nav__lien" href="reserver.html">Réserver</a></li>
+          <li class="nav__element"><a class="nav__lien" href="mes-trajets.html">Mes trajets et statistiques</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--primaire btn--petit entete__cta" href="rechercher.html">
+        <span class="icone icone--loupe" aria-hidden="true"></span>
+        Rechercher un trajet
+      </a>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <section class="entete-page" aria-labelledby="titre-page">
+      <div class="conteneur">
+        <h1 class="entete-page__titre" id="titre-page">Proposer un trajet</h1>
+        <p class="entete-page__intro" id="intro-page">Indiquez votre itinéraire, vos places libres et votre prix : vous vérifiez votre annonce avant de la publier.</p>
+        <p class="mention-demo">
+          <span class="icone icone--info" aria-hidden="true"></span>
+          Démonstration : l'offre est enregistrée uniquement dans ce navigateur.
+        </p>
+      </div>
+    </section>
+
+    <div class="conteneur">
+      <ol class="etapes" aria-label="Étapes de publication">
+        <li class="etapes__etape" data-etape="1" aria-current="step"><span class="etapes__numero">1</span><span class="etapes__libelle">Informations</span></li>
+        <li class="etapes__etape" data-etape="2"><span class="etapes__numero">2</span><span class="etapes__libelle">Récapitulatif</span></li>
+        <li class="etapes__etape" data-etape="3"><span class="etapes__numero">3</span><span class="etapes__libelle">Confirmation</span></li>
+      </ol>
+
+      <div class="disposition-formulaire">
+        <div class="disposition-formulaire__principal">
+          <!-- Message du mode modification (offre introuvable ou non modifiable) -->
+          <div class="alerte alerte--info" id="alerte-edition" role="status" hidden></div>
+
+          <!-- Étape 1 : saisie -->
+          <section id="etape-saisie" aria-labelledby="etape-saisie-titre">
+            <h2 class="visuellement-masque" id="etape-saisie-titre">Informations du trajet</h2>
+            <div class="alerte alerte--erreur" id="resume-erreurs" role="alert" tabindex="-1" hidden></div>
+            <form class="formulaire" id="form-trajet" novalidate>
+              <fieldset class="groupe-champs">
+                <legend class="groupe-champs__legende"><span class="groupe-champs__pictogramme" aria-hidden="true"><span class="icone icone--utilisateur"></span></span>Conducteur</legend>
+                <div class="groupe-champs__grille">
+                  <div class="champ">
+                    <label class="champ__label" for="nom">Nom du conducteur <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                    <input class="champ__saisie" type="text" id="nom" name="nom" autocomplete="name" maxlength="50" required aria-describedby="nom-erreur">
+                    <p class="champ__erreur" id="nom-erreur"></p>
+                  </div>
+                  <div class="champ">
+                    <label class="champ__label" for="email">Adresse e-mail <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                    <input class="champ__saisie" type="email" id="email" name="email" autocomplete="email" maxlength="100" required aria-describedby="email-aide email-erreur">
+                    <p class="champ__aide" id="email-aide">Exemple : nom@domaine.tn</p>
+                    <p class="champ__erreur" id="email-erreur"></p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="groupe-champs">
+                <legend class="groupe-champs__legende"><span class="groupe-champs__pictogramme" aria-hidden="true"><span class="icone icone--route"></span></span>Trajet</legend>
+                <div class="groupe-champs__grille">
+                  <div class="champ">
+                    <label class="champ__label" for="depart">Ville de départ <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                    <select class="champ__saisie champ__saisie--select" id="depart" name="depart" required aria-describedby="depart-erreur" data-villes data-option-vide="Choisir une ville">
+                      <option value="">Choisir une ville</option>
+                    </select>
+                    <p class="champ__erreur" id="depart-erreur"></p>
+                  </div>
+                  <div class="champ">
+                    <label class="champ__label" for="destination">Destination <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                    <select class="champ__saisie champ__saisie--select" id="destination" name="destination" required aria-describedby="destination-erreur" data-villes data-option-vide="Choisir une ville">
+                      <option value="">Choisir une ville</option>
+                    </select>
+                    <p class="champ__erreur" id="destination-erreur"></p>
+                  </div>
+                  <div class="champ">
+                    <label class="champ__label" for="date">Date de départ <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                    <input class="champ__saisie" type="date" id="date" name="date" required aria-describedby="date-aide date-erreur">
+                    <p class="champ__aide" id="date-aide">Dans les 3 prochains mois.</p>
+                    <p class="champ__erreur" id="date-erreur"></p>
+                  </div>
+                  <div class="champ">
+                    <label class="champ__label" for="heure">Heure de départ <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                    <input class="champ__saisie" type="time" id="heure" name="heure" required aria-describedby="heure-aide heure-erreur">
+                    <p class="champ__aide" id="heure-aide">Au moins 1 h après maintenant.</p>
+                    <p class="champ__erreur" id="heure-erreur"></p>
+                  </div>
+                  <div class="champ champ--large">
+                    <label class="champ__label" for="point-rencontre">Point de rencontre <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                    <input class="champ__saisie" type="text" id="point-rencontre" name="pointRencontre" maxlength="100" required aria-describedby="point-rencontre-aide point-rencontre-erreur">
+                    <p class="champ__aide" id="point-rencontre-aide">Un lieu public et facile à trouver, par exemple l'entrée principale d'une gare.</p>
+                    <p class="champ__erreur" id="point-rencontre-erreur"></p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="groupe-champs">
+                <legend class="groupe-champs__legende"><span class="groupe-champs__pictogramme" aria-hidden="true"><span class="icone icone--piece"></span></span>Offre</legend>
+                <div class="groupe-champs__grille">
+                  <div class="champ">
+                    <label class="champ__label" for="places">Nombre de places <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                    <div class="stepper">
+                      <button class="stepper__bouton" type="button" data-stepper="moins" aria-controls="places">
+                        <span class="icone icone--moins" aria-hidden="true"></span>
+                        <span class="visuellement-masque">Retirer une place</span>
+                      </button>
+                      <input class="champ__saisie stepper__saisie" type="number" id="places" name="places" min="1" max="4" step="1" value="1" inputmode="numeric" required aria-describedby="places-aide places-erreur">
+                      <button class="stepper__bouton" type="button" data-stepper="plus" aria-controls="places">
+                        <span class="icone icone--plus" aria-hidden="true"></span>
+                        <span class="visuellement-masque">Ajouter une place</span>
+                      </button>
+                    </div>
+                    <p class="champ__aide" id="places-aide">De 1 à 4 places.</p>
+                    <p class="champ__erreur" id="places-erreur"></p>
+                  </div>
+                  <div class="champ">
+                    <label class="champ__label" for="prix">Prix par place (DT) <span class="champ__obligatoire" aria-hidden="true">*</span></label>
+                    <div class="saisie-suffixe">
+                      <input class="champ__saisie" type="number" id="prix" name="prix" min="1" max="60" step="0.5" inputmode="decimal" required aria-describedby="prix-aide prix-erreur">
+                      <span class="saisie-suffixe__texte" aria-hidden="true">DT</span>
+                    </div>
+                    <p class="champ__aide" id="prix-aide">De 1 à 60 DT, par pas de 0,5.</p>
+                    <p class="champ__erreur" id="prix-erreur"></p>
+                  </div>
+                  <div class="champ champ--large">
+                    <div class="champ__ligne">
+                      <label class="champ__label" for="precisions">Précisions utiles <span class="champ__facultatif">(facultatif)</span></label>
+                      <span class="champ__compteur" id="precisions-compteur">0 / 300</span>
+                    </div>
+                    <textarea class="champ__saisie champ__saisie--zone" id="precisions" name="precisions" rows="4" maxlength="300" aria-describedby="precisions-aide precisions-compteur precisions-erreur"></textarea>
+                    <p class="champ__aide" id="precisions-aide">Bagages acceptés, animaux, pauses, musique…</p>
+                    <p class="champ__erreur" id="precisions-erreur"></p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="formulaire__pied">
+                <p class="formulaire__note"><span aria-hidden="true">*</span> Champs obligatoires</p>
+                <button class="btn btn--primaire btn--grand" type="submit" id="btn-verifier">
+                  Vérifier mon annonce
+                  <span class="icone icone--fleche-droite" aria-hidden="true"></span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Étape 2 : récapitulatif -->
+          <section class="carte panneau-etape" id="etape-recap" aria-labelledby="recap-titre" tabindex="-1" hidden>
+            <h2 class="panneau-etape__titre" id="recap-titre">Vérifiez votre annonce</h2>
+            <p class="panneau-etape__intro">Relisez les informations ci-dessous. Vous pouvez encore les modifier avant la publication.</p>
+            <dl class="liste-definitions" id="recap-liste"></dl>
+            <div class="panneau-etape__actions">
+              <button class="btn btn--secondaire" type="button" id="btn-modifier">
+                <span class="icone icone--crayon" aria-hidden="true"></span>
+                Modifier
+              </button>
+              <button class="btn btn--primaire" type="button" id="btn-publier">
+                <span class="icone icone--check" aria-hidden="true"></span>
+                <span id="btn-publier-libelle">Confirmer la publication</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Étape 3 : confirmation -->
+          <section class="carte panneau-etape confirmation" id="etape-confirmation" aria-labelledby="confirmation-titre" tabindex="-1" hidden>
+            <span class="confirmation__icone"><span class="icone icone--check" aria-hidden="true"></span></span>
+            <h2 class="panneau-etape__titre" id="confirmation-titre">Votre trajet est publié</h2>
+            <p class="confirmation__reference">Référence de l'offre : <strong class="reference" id="confirmation-reference"></strong></p>
+            <p class="panneau-etape__intro" id="confirmation-texte"></p>
+            <div class="panneau-etape__actions">
+              <a class="btn btn--primaire" href="rechercher.html">Voir dans le catalogue</a>
+              <a class="btn btn--secondaire" href="mes-trajets.html#offres">Gérer mes trajets</a>
+              <button class="btn btn--fantome" type="button" id="btn-nouveau">
+                <span class="icone icone--plus" aria-hidden="true"></span>
+                Proposer un autre trajet
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Aperçu en direct et conseils -->
+        <aside class="apercu" aria-labelledby="apercu-titre">
+          <h2 class="apercu__titre" id="apercu-titre">Aperçu de votre annonce</h2>
+          <div class="apercu__carte" id="apercu-carte"></div>
+          <div class="carte apercu__conseil">
+            <p class="apercu__conseil-titre">
+              <span class="icone icone--piece" aria-hidden="true"></span>
+              Prix conseillé
+            </p>
+            <p class="apercu__conseil-valeur apercu__conseil-valeur--vide" id="prix-conseille" aria-live="polite">Choisissez un départ et une destination</p>
+            <button class="btn btn--secondaire btn--petit apercu__appliquer" type="button" id="btn-prix-conseille" hidden>
+              <span class="icone icone--check" aria-hidden="true"></span>
+              Utiliser ce prix
+            </button>
+            <p class="apercu__conseil-texte">La moitié du coût estimé du trajet seul en voiture, arrondie à 0,5 DT.</p>
+          </div>
+          <ul class="apercu__astuces">
+            <li>Choisissez un point de rencontre public et facile d'accès.</li>
+            <li>Précisez vos conditions : bagages, animaux, pauses.</li>
+            <li>Gardez une place libre pour un bagage si le trajet est long.</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied__grille">
+      <div class="pied__marque">
+        <a class="logo logo--pied" href="index.html">
+          <img class="logo__icone" src="assets/img/logo.svg" alt="" width="40" height="40">
+          <span class="logo__texte">Green<span class="logo__accent">Mobility</span></span>
+        </a>
+        <p class="pied__texte">La plateforme de covoiturage des étudiants : partagez la route, divisez les frais, réduisez votre empreinte carbone.</p>
+      </div>
+      <nav class="pied__nav" aria-label="Plan du site">
+        <h2 class="pied__titre">Navigation</h2>
+        <ul class="pied__liste">
+          <li><a class="pied__lien" href="index.html">Accueil</a></li>
+          <li><a class="pied__lien" href="rechercher.html">Rechercher un trajet</a></li>
+          <li><a class="pied__lien" href="proposer.html">Proposer un trajet</a></li>
+          <li><a class="pied__lien" href="reserver.html">Réserver</a></li>
+          <li><a class="pied__lien" href="mes-trajets.html">Mes trajets et statistiques</a></li>
+        </ul>
+      </nav>
+      <div class="pied__info">
+        <h2 class="pied__titre">À propos du projet</h2>
+        <p class="pied__texte">Projet universitaire, Polytechnique Sousse, année 2026–2027.</p>
+        <p class="pied__demo">
+          <span class="icone icone--info" aria-hidden="true"></span>
+          <span><strong>Démonstration :</strong> données fictives enregistrées uniquement dans ce navigateur. Aucune réservation ni aucun paiement réel.</span>
+        </p>
+      </div>
+    </div>
+    <div class="conteneur pied__bas">
+      <p>© 2026 GreenMobility · Sujet 02, module de développement web.</p>
+    </div>
+  </footer>
+</body>
+</html>

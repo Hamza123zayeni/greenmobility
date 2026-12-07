@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GreenMobility — Covoiturage étudiant en Tunisie</title>
+  <meta name="description" content="GreenMobility met en relation les étudiants qui partagent le même trajet : recherchez un covoiturage, proposez vos places et mesurez vos économies et le CO₂ évité.">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/accueil.js" defer></script>
+</head>
+<body class="page page--accueil">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <noscript><p class="noscript">GreenMobility a besoin de JavaScript pour afficher les trajets, réserver et enregistrer vos données. Activez-le dans votre navigateur pour utiliser la démonstration.</p></noscript>
+
+  <header class="entete" data-entete>
+    <div class="conteneur entete__conteneur">
+      <a class="logo" href="index.html">
+        <img class="logo__icone" src="assets/img/logo.svg" alt="" width="40" height="40">
+        <span class="logo__texte">Green<span class="logo__accent">Mobility</span></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu-principal">
+          <span class="nav__burger-barres" aria-hidden="true"></span>
+          <span class="visuellement-masque">Menu</span>
+        </button>
+        <ul class="nav__liste" id="menu-principal">
+          <li class="nav__element"><a class="nav__lien" href="index.html" aria-current="page">Accueil</a></li>
+          <li class="nav__element"><a class="nav__lien" href="rechercher.html">Rechercher un trajet</a></li>
+          <li class="nav__element"><a class="nav__lien" href="proposer.html">Proposer un trajet</a></li>
+          <li class="nav__element"><a class="nav__lien" href="reserver.html">Réserver</a></li>
+          <li class="nav__element"><a class="nav__lien" href="mes-trajets.html">Mes trajets et statistiques</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--primaire btn--petit entete__cta" href="rechercher.html">
+        <span class="icone icone--loupe" aria-hidden="true"></span>
+        Rechercher un trajet
+      </a>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <!-- Bannière principale -->
+    <section class="hero" aria-labelledby="hero-titre">
+      <div class="conteneur hero__grille">
+        <div class="hero__contenu">
+          <h1 class="hero__titre" id="hero-titre">Roulez ensemble, <span class="hero__accent">dépensez moins, polluez moins.</span></h1>
+          <p class="hero__intro">GreenMobility met en relation les étudiants de Tunisie qui partent dans la même direction. Trouvez une place en quelques secondes ou partagez les frais de votre trajet.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primaire btn--grand" href="rechercher.html">
+              <span class="icone icone--loupe" aria-hidden="true"></span>
+              Rechercher un trajet
+            </a>
+            <a class="btn btn--secondaire btn--grand" href="proposer.html">Proposer un trajet</a>
+          </div>
+        </div>
+        <div class="hero__visuel">
+          <img src="assets/img/hero-covoiturage.svg" alt="" width="560" height="460">
+        </div>
+      </div>
+
+      <!-- Recherche rapide : envoie les critères à la page Rechercher par l'URL -->
+      <div class="conteneur">
+        <form class="recherche-rapide" action="rechercher.html" method="get" aria-labelledby="recherche-rapide-titre">
+          <h2 class="visuellement-masque" id="recherche-rapide-titre">Recherche rapide</h2>
+          <div class="champ recherche-rapide__champ">
+            <label class="champ__label" for="rapide-depart">Départ</label>
+            <select class="champ__saisie champ__saisie--select" id="rapide-depart" name="depart" data-villes data-option-vide="Toutes les villes">
+              <option value="">Toutes les villes</option>
+            </select>
+          </div>
+          <div class="champ recherche-rapide__champ">
+            <label class="champ__label" for="rapide-destination">Destination</label>
+            <select class="champ__saisie champ__saisie--select" id="rapide-destination" name="destination" data-villes data-option-vide="Toutes les villes">
+              <option value="">Toutes les villes</option>
+            </select>
+          </div>
+          <div class="champ recherche-rapide__champ">
+            <label class="champ__label" for="rapide-date">Date</label>
+            <input class="champ__saisie" type="date" id="rapide-date" name="date">
+          </div>
+          <button class="btn btn--primaire recherche-rapide__bouton" type="submit">
+            <span class="icone icone--loupe" aria-hidden="true"></span>
+            Rechercher
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Chiffres clés calculés à partir des données -->
+    <section class="section chiffres" aria-labelledby="chiffres-titre">
+      <div class="conteneur">
+        <h2 class="visuellement-masque" id="chiffres-titre">GreenMobility en chiffres</h2>
+        <ul class="chiffres__liste">
+          <li class="chiffres__element">
+            <span class="chiffres__icone"><span class="icone icone--voiture" aria-hidden="true"></span></span>
+            <p class="chiffres__valeur" data-chiffre="trajets">—</p>
+            <p class="chiffres__libelle">trajets proposés à venir</p>
+          </li>
+          <li class="chiffres__element">
+            <span class="chiffres__icone"><span class="icone icone--places" aria-hidden="true"></span></span>
+            <p class="chiffres__valeur" data-chiffre="places">—</p>
+            <p class="chiffres__libelle">places disponibles</p>
+          </li>
+          <li class="chiffres__element">
+            <span class="chiffres__icone chiffres__icone--succes"><span class="icone icone--feuille" aria-hidden="true"></span></span>
+            <p class="chiffres__valeur" data-chiffre="co2">—</p>
+            <p class="chiffres__libelle">de CO₂ évités grâce aux places réservées</p>
+          </li>
+        </ul>
+        <p class="chiffres__note">Estimations calculées à partir des données de démonstration enregistrées dans ce navigateur.</p>
+      </div>
+    </section>
+
+    <!-- Avantages du covoiturage -->
+    <section class="section" aria-labelledby="avantages-titre">
+      <div class="conteneur">
+        <div class="section__entete">
+          <h2 class="section__titre" id="avantages-titre">Les avantages du covoiturage étudiant</h2>
+          <p class="section__intro">Partager un trajet, c'est plus simple qu'il n'y paraît, et chacun y gagne.</p>
+        </div>
+        <ul class="grille-avantages">
+          <li class="carte carte-avantage">
+            <span class="carte-avantage__icone"><span class="icone icone--piece" aria-hidden="true"></span></span>
+            <h3 class="carte-avantage__titre">Économies</h3>
+            <p class="carte-avantage__texte">Les frais de carburant sont partagés entre passagers et conducteur : chaque trajet coûte moins cher que seul en voiture.</p>
+          </li>
+          <li class="carte carte-avantage">
+            <span class="carte-avantage__icone carte-avantage__icone--succes"><span class="icone icone--feuille" aria-hidden="true"></span></span>
+            <h3 class="carte-avantage__titre">Écologie</h3>
+            <p class="carte-avantage__texte">Une voiture bien remplie, c'est moins de véhicules sur la route et moins d'émissions de CO₂ par personne.</p>
+          </li>
+          <li class="carte carte-avantage">
+            <span class="carte-avantage__icone"><span class="icone icone--discussion" aria-hidden="true"></span></span>
+            <h3 class="carte-avantage__titre">Convivialité</h3>
+            <p class="carte-avantage__texte">Voyagez avec d'autres étudiants de votre ville ou de votre université, et rendez les trajets du week-end plus agréables.</p>
+          </li>
+          <li class="carte carte-avantage">
+            <span class="carte-avantage__icone"><span class="icone icone--bouclier" aria-hidden="true"></span></span>
+            <h3 class="carte-avantage__titre">Sécurité</h3>
+            <p class="carte-avantage__texte">Points de rencontre publics, conditions affichées et conseils pratiques : vous savez avec qui et comment vous voyagez.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Carrousel des trajets populaires -->
+    <section class="section section--alt" aria-labelledby="populaires-titre">
+      <div class="conteneur">
+        <div class="section__entete section__entete--ligne">
+          <div>
+            <h2 class="section__titre" id="populaires-titre">Les liaisons les plus proposées</h2>
+            <p class="section__intro">Choisissez une liaison pour voir tous les trajets disponibles.</p>
+          </div>
+          <div class="carrousel__controles">
+            <button class="btn btn--secondaire btn--icone carrousel__pause" type="button" aria-controls="carrousel-piste" aria-pressed="false" data-carrousel-pause>
+              <span class="icone icone--pause" aria-hidden="true"></span>
+              <span class="visuellement-masque">Mettre en pause le défilement</span>
+            </button>
+            <button class="btn btn--secondaire btn--icone" type="button" aria-controls="carrousel-piste" data-carrousel-precedent>
+              <span class="icone icone--chevron-gauche" aria-hidden="true"></span>
+              <span class="visuellement-masque">Diapositive précédente</span>
+            </button>
+            <button class="btn btn--secondaire btn--icone" type="button" aria-controls="carrousel-piste" data-carrousel-suivant>
+              <span class="icone icone--chevron-droite" aria-hidden="true"></span>
+              <span class="visuellement-masque">Diapositive suivante</span>
+            </button>
+          </div>
+        </div>
+        <div class="carrousel" id="carrousel-populaires" role="region" aria-roledescription="carrousel" aria-label="Liaisons populaires">
+          <div class="carrousel__fenetre">
+            <div class="carrousel__piste" id="carrousel-piste" aria-live="off"></div>
+          </div>
+          <div class="carrousel__points" id="carrousel-points" role="group" aria-label="Choisir une diapositive"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trajets récemment publiés -->
+    <section class="section" aria-labelledby="recents-titre">
+      <div class="conteneur">
+        <div class="section__entete section__entete--ligne">
+          <div>
+            <h2 class="section__titre" id="recents-titre">Trajets récemment publiés</h2>
+          </div>
+          <a class="lien-fleche" href="rechercher.html">
+            Voir tous les trajets
+            <span class="icone icone--fleche-droite" aria-hidden="true"></span>
+          </a>
+        </div>
+        <ul class="grille-trajets" id="liste-recents" aria-labelledby="recents-titre"></ul>
+      </div>
+    </section>
+
+    <!-- Appel à proposer un trajet -->
+    <section class="section section--compacte" aria-labelledby="cta-titre">
+      <div class="conteneur">
+        <div class="bandeau-cta">
+          <div class="bandeau-cta__texte">
+            <h2 class="bandeau-cta__titre" id="cta-titre">Vous avez une voiture et des places libres ?</h2>
+            <p>Publiez votre trajet en deux minutes et partagez les frais avec d'autres étudiants.</p>
+          </div>
+          <a class="btn btn--primaire btn--grand" href="proposer.html">
+            <span class="icone icone--plus" aria-hidden="true"></span>
+            Proposer un trajet
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied__grille">
+      <div class="pied__marque">
+        <a class="logo logo--pied" href="index.html">
+          <img class="logo__icone" src="assets/img/logo.svg" alt="" width="40" height="40">
+          <span class="logo__texte">Green<span class="logo__accent">Mobility</span></span>
+        </a>
+        <p class="pied__texte">La plateforme de covoiturage des étudiants : partagez la route, divisez les frais, réduisez votre empreinte carbone.</p>
+      </div>
+      <nav class="pied__nav" aria-label="Plan du site">
+        <h2 class="pied__titre">Navigation</h2>
+        <ul class="pied__liste">
+          <li><a class="pied__lien" href="index.html">Accueil</a></li>
+          <li><a class="pied__lien" href="rechercher.html">Rechercher un trajet</a></li>
+          <li><a class="pied__lien" href="proposer.html">Proposer un trajet</a></li>
+          <li><a class="pied__lien" href="reserver.html">Réserver</a></li>
+          <li><a class="pied__lien" href="mes-trajets.html">Mes trajets et statistiques</a></li>
+        </ul>
+      </nav>
+      <div class="pied__info">
+        <h2 class="pied__titre">À propos du projet</h2>
+        <p class="pied__texte">Projet universitaire, Polytechnique Sousse, année 2026–2027.</p>
+        <p class="pied__demo">
+          <span class="icone icone--info" aria-hidden="true"></span>
+          <span><strong>Démonstration :</strong> données fictives enregistrées uniquement dans ce navigateur. Aucune réservation ni aucun paiement réel.</span>
+        </p>
+      </div>
+    </div>
+    <div class="conteneur pied__bas">
+      <p>© 2026 GreenMobility · Sujet 02, module de développement web.</p>
+    </div>
+  </footer>
+</body>
+</html>

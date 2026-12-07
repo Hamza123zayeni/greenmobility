@@ -1,0 +1,1431 @@
+/* ==========================================================================
+   GreenMobility — css/pages.css
+   Styles propres à chaque page (les composants communs sont dans components.css).
+   1. Accueil          3. Proposer un trajet    5. Mes trajets et statistiques
+   2. Rechercher       4. Réserver
+   ========================================================================== */
+
+/* ==========================================================================
+   1. Accueil (index.html)
+   ========================================================================== */
+
+/* --- Bannière principale ---------------------------------------------------
+   Fond blanc ; les 4,5 derniers rem prennent la couleur de la page pour que
+   la carte de recherche rapide chevauche la bannière et la section suivante. */
+.hero {
+  position: relative;
+  padding-top: var(--esp-10);
+  background: linear-gradient(var(--surface) calc(100% - 4.5rem), var(--fond) 0);
+  overflow: hidden;
+}
+
+/* Halo bleu très clair derrière l'illustration */
+.hero::before {
+  content: "";
+  position: absolute;
+  top: -12rem;
+  right: -14rem;
+  width: 40rem;
+  height: 40rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bleu-clair) 0%, rgb(239 246 255 / 0) 70%);
+  pointer-events: none;
+}
+
+.hero__grille {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-8);
+  align-items: center;
+}
+
+.hero__titre {
+  font-size: var(--taille-4xl);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.hero__accent {
+  color: var(--bleu);
+}
+
+.hero__intro {
+  max-width: 52ch;
+  margin-top: var(--esp-5);
+  font-size: var(--taille-lg);
+  color: var(--texte-doux);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  margin-top: var(--esp-8);
+}
+
+.hero__actions .btn {
+  flex: 1 1 auto;
+}
+
+/* width: 100% réserve la place de l'illustration avant son chargement : sans elle,
+   le bloc centré (marges auto) mesure 0 px puis grandit et décale la page. */
+.hero__visuel {
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+}
+
+.hero__visuel img {
+  width: 100%;
+}
+
+/* Recherche rapide */
+.recherche-rapide {
+  position: relative;
+  display: grid;
+  gap: var(--esp-4);
+  margin-top: var(--esp-10);
+  padding: var(--esp-5);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-xl);
+  background-color: var(--surface);
+  box-shadow: var(--ombre-md);
+}
+
+@media (min-width: 640px) {
+  .hero__actions .btn {
+    flex: 0 0 auto;
+  }
+
+  .recherche-rapide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recherche-rapide__bouton {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    padding-top: var(--esp-16);
+  }
+
+  .hero__grille {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: var(--esp-12);
+  }
+
+  .hero__visuel {
+    max-width: none;
+  }
+
+  .recherche-rapide {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+    margin-top: var(--esp-12);
+    padding: var(--esp-6);
+  }
+
+  .recherche-rapide__bouton {
+    grid-column: auto;
+    min-width: 10rem;
+  }
+}
+
+/* --- Chiffres clés ---------------------------------------------------------- */
+
+.chiffres {
+  padding-top: var(--esp-10);
+}
+
+.chiffres__liste {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.chiffres__element {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--esp-4);
+  padding: var(--esp-5);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-lg);
+  background-color: var(--surface);
+  box-shadow: var(--ombre-xs);
+}
+
+.chiffres__icone {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  background-color: var(--bleu-clair);
+  color: var(--bleu);
+}
+
+.chiffres__icone .icone,
+.carte-avantage__icone .icone,
+.carte-populaire__icone .icone {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.chiffres__icone--succes {
+  background-color: var(--succes-clair);
+  color: var(--succes-fonce);
+}
+
+.chiffres__valeur {
+  font-family: var(--police-titre);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.chiffres__libelle {
+  font-size: var(--taille-sm);
+  color: var(--texte-doux);
+}
+
+.chiffres__note {
+  margin-top: var(--esp-4);
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--texte-doux);
+}
+
+@media (min-width: 768px) {
+  .chiffres__liste {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --- Avantages ---------------------------------------------------------------- */
+
+.grille-avantages {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.carte-avantage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  transition: border-color var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
+}
+
+.carte-avantage:hover {
+  border-color: var(--bleu-ciel);
+  box-shadow: var(--ombre-md);
+}
+
+.carte-avantage__icone {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: var(--esp-3);
+  border-radius: 0.75rem;
+  background-color: var(--bleu-clair);
+  color: var(--bleu);
+}
+
+.carte-avantage__icone--succes {
+  background-color: var(--succes-clair);
+  color: var(--succes-fonce);
+}
+
+.carte-avantage__titre {
+  font-size: var(--taille-lg);
+}
+
+.carte-avantage__texte {
+  font-size: 0.9375rem;
+  color: var(--texte-doux);
+}
+
+@media (min-width: 640px) {
+  .grille-avantages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grille-avantages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--esp-6);
+  }
+}
+
+/* --- Carrousel des trajets populaires -----------------------------------------
+   --par-vue : nombre de diapositives visibles ; accueil.js déplace la piste. */
+.carrousel {
+  --par-vue: 1;
+  --ecart: var(--esp-4);
+}
+
+.carrousel__controles {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.carrousel__fenetre {
+  overflow: hidden;
+  /* Laisse de la place à l'ombre et au focus des cartes */
+  margin: calc(-1 * var(--esp-2));
+  padding: var(--esp-2);
+}
+
+.carrousel__piste {
+  display: flex;
+  gap: var(--ecart);
+  transition: transform 500ms var(--courbe);
+}
+
+.carrousel__diapo {
+  flex: 0 0 calc((100% - (var(--par-vue) - 1) * var(--ecart)) / var(--par-vue));
+  min-width: 0;
+}
+
+.carrousel__points {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--esp-4);
+}
+
+.carrousel__point {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.carrousel__point::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--rayon-rond);
+  background-color: var(--bordure-forte);
+  transition: width var(--duree) var(--courbe), background-color var(--duree) var(--courbe);
+}
+
+.carrousel__point:hover::before {
+  background-color: var(--texte-doux);
+}
+
+.carrousel__point[aria-current="true"]::before {
+  width: 1.5rem;
+  background-color: var(--bleu);
+}
+
+.carrousel__point:focus-visible {
+  outline-offset: -6px;
+  border-radius: var(--rayon-rond);
+}
+
+/* Carte d'une liaison populaire (lien vers la recherche filtrée) */
+.carte-populaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  height: 100%;
+  padding: var(--esp-5);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-lg);
+  background-color: var(--surface);
+  color: var(--texte);
+  text-decoration: none;
+  transition: border-color var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
+}
+
+.carte-populaire:hover {
+  border-color: var(--bleu);
+  box-shadow: var(--ombre-md);
+  color: var(--texte);
+}
+
+.carte-populaire__haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-2);
+}
+
+.carte-populaire__icone {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background-color: var(--bleu-clair);
+  color: var(--bleu);
+}
+
+.carte-populaire__trajet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--police-titre);
+  font-size: var(--taille-xl);
+  font-weight: 600;
+}
+
+.carte-populaire__trajet .icone {
+  color: var(--bleu);
+}
+
+.carte-populaire__infos {
+  font-size: var(--taille-sm);
+  color: var(--texte-doux);
+}
+
+.carte-populaire__lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: auto;
+  padding-top: var(--esp-3);
+  font-size: var(--taille-sm);
+  font-weight: 600;
+  color: var(--bleu);
+}
+
+.carte-populaire:hover .carte-populaire__lien {
+  color: var(--bleu-fonce);
+  text-decoration: underline;
+}
+
+@media (min-width: 640px) {
+  .carrousel {
+    --par-vue: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .carrousel {
+    --par-vue: 3;
+    --ecart: var(--esp-6);
+  }
+}
+
+/* --- Bandeau d'appel à l'action (bleu très clair, texte foncé) ---------------- */
+
+.bandeau-cta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-6);
+  padding: var(--esp-8) var(--esp-6);
+  border: 1px solid var(--bleu-ciel);
+  border-radius: var(--rayon-xl);
+  background-color: var(--bleu-clair);
+  overflow: hidden;
+}
+
+/* Cercles décoratifs */
+.bandeau-cta::after {
+  content: "";
+  position: absolute;
+  right: -5rem;
+  bottom: -7rem;
+  width: 16rem;
+  height: 16rem;
+  border: 2.5rem solid rgb(219 234 254 / 0.8);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.bandeau-cta__texte {
+  position: relative;
+  z-index: 1;
+  max-width: 38rem;
+}
+
+.bandeau-cta__titre {
+  font-size: var(--taille-2xl);
+  font-weight: 700;
+}
+
+.bandeau-cta__texte p {
+  margin-top: var(--esp-2);
+  color: var(--texte-doux-renforce);
+}
+
+.bandeau-cta .btn {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  .bandeau-cta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--esp-10) var(--esp-12);
+  }
+
+  .bandeau-cta__titre {
+    font-size: var(--taille-3xl);
+  }
+}
+
+/* ==========================================================================
+   2. Rechercher (rechercher.html)
+   ========================================================================== */
+
+.barre-recherche {
+  position: relative;
+  max-width: 40rem;
+  margin-top: var(--esp-6);
+}
+
+.barre-recherche__icone {
+  position: absolute;
+  top: 50%;
+  left: var(--esp-4);
+  color: var(--texte-doux);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.barre-recherche__saisie {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem var(--esp-4) 0.75rem 3rem;
+  border: 1px solid var(--bordure-champ);
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+  box-shadow: var(--ombre-xs);
+  font-size: var(--taille-base);
+  transition: border-color var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
+}
+
+.barre-recherche__saisie::placeholder {
+  color: var(--texte-doux);
+}
+
+.barre-recherche__saisie:focus {
+  outline: none;
+  border-color: var(--bleu);
+  box-shadow: 0 0 0 3px var(--anneau-focus);
+}
+
+/* Filtres : repliables sur mobile et tablette, toujours visibles sur ordinateur */
+.filtres {
+  padding: var(--esp-4) var(--esp-5);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-lg);
+  background-color: var(--surface);
+  box-shadow: var(--ombre-xs);
+}
+
+.filtres__entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.filtres__titre {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-size: var(--taille-lg);
+}
+
+.filtres__titre .icone {
+  color: var(--bleu);
+}
+
+.filtres__corps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  margin-top: var(--esp-5);
+  padding-top: var(--esp-5);
+  border-top: 1px solid var(--bordure);
+}
+
+/* Repliés tant que le bouton « Afficher les filtres » n'est pas activé */
+@media (max-width: 1023px) {
+  .filtres__corps:not(.est-ouvert) {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .filtres {
+    padding: var(--esp-5);
+  }
+
+  .filtres__basculer {
+    display: none;
+  }
+}
+
+/* Barre au-dessus des résultats : compteur et tri */
+.resultats {
+  min-width: 0;
+}
+
+.resultats__barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3) var(--esp-4);
+  margin-bottom: var(--esp-5);
+}
+
+.resultats__compteur {
+  font-weight: 600;
+}
+
+.resultats__compteur strong {
+  color: var(--bleu-fonce);
+}
+
+.resultats__tri {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.resultats__tri-label {
+  font-size: var(--taille-sm);
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+
+/* Fiche détaillée dans la modale */
+.fiche-trajet__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-2);
+}
+
+.fiche-trajet__prix {
+  margin-top: var(--esp-5);
+  padding: var(--esp-4);
+  border-radius: 0.75rem;
+  background-color: var(--bleu-clair);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  color: var(--texte-doux-renforce);
+}
+
+.fiche-trajet__prix strong {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--police-titre);
+  font-size: var(--taille-2xl);
+  font-weight: 700;
+  color: var(--bleu-fonce);
+}
+
+/* ==========================================================================
+   3. Proposer un trajet (proposer.html)
+   ========================================================================== */
+
+.formulaire__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-4);
+}
+
+.formulaire__note {
+  font-size: var(--taille-sm);
+  color: var(--texte-doux);
+}
+
+.formulaire__note span {
+  color: var(--danger);
+}
+
+/* Le titre d'un formulaire-carte (Réserver) est espacé par le gap du formulaire */
+.formulaire > .carte__titre {
+  margin-bottom: 0;
+}
+
+/* Colonne d'aperçu */
+.apercu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.apercu__titre {
+  font-family: var(--police-texte);
+  font-size: var(--taille-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+
+.apercu__conseil {
+  padding: var(--esp-5);
+  border-color: var(--bleu-ciel);
+  background-color: var(--bleu-clair);
+  box-shadow: none;
+}
+
+.apercu__conseil-titre {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-size: var(--taille-sm);
+  font-weight: 600;
+  color: var(--bleu-fonce);
+}
+
+.apercu__conseil-valeur {
+  margin-block: var(--esp-2);
+  font-family: var(--police-titre);
+  font-size: var(--taille-2xl);
+  font-weight: 700;
+  color: var(--texte);
+}
+
+/* Avant le choix des villes : simple consigne, plus discrète */
+.apercu__conseil-valeur--vide {
+  font-family: var(--police-texte);
+  font-size: var(--taille-base);
+  font-weight: 500;
+  color: var(--texte-doux-renforce);
+}
+
+.apercu__appliquer {
+  margin-block-end: var(--esp-3);
+}
+
+.apercu__conseil-texte {
+  font-size: 0.8125rem;
+  color: var(--texte-doux-renforce);
+}
+
+.apercu__astuces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-1) var(--esp-1) 0;
+  font-size: var(--taille-sm);
+  color: var(--texte-doux-renforce);
+}
+
+.apercu__astuces li {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.apercu__astuces li::before {
+  content: "";
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  background-color: var(--bleu);
+  -webkit-mask: var(--icone-check) center / contain no-repeat;
+  mask: var(--icone-check) center / contain no-repeat;
+}
+
+/* Aperçu vide avant la saisie */
+.apercu__vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-8) var(--esp-5);
+  border: 1px dashed var(--bordure-forte);
+  border-radius: var(--rayon-lg);
+  background-color: var(--surface);
+  font-size: var(--taille-sm);
+  text-align: center;
+  color: var(--texte-doux);
+}
+
+.apercu__vide .icone {
+  width: 2rem;
+  height: 2rem;
+  color: var(--bleu);
+}
+
+/* Sur mobile, les libellés d'étapes passent sous le numéro */
+@media (max-width: 479px) {
+  .etapes__etape {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-1);
+    font-size: var(--taille-xs);
+  }
+}
+
+/* ==========================================================================
+   4. Réserver (reserver.html)
+   ========================================================================== */
+
+.choix-trajet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+  padding-block: var(--esp-8) var(--esp-16);
+}
+
+.choix-trajet .section__entete {
+  margin-bottom: 0;
+}
+
+.choix-trajet .section__titre {
+  font-size: var(--taille-2xl);
+}
+
+/* Panneau de confirmation affiché à la place de la réservation */
+.conteneur > .panneau-etape {
+  margin-block: var(--esp-8) var(--esp-16);
+}
+
+/* Récapitulatif */
+.recap-reservation__carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.recap-reservation__carte .carte__titre {
+  margin-bottom: 0;
+}
+
+.recap-reservation__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.recap-reservation__ligne {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  font-size: 0.9375rem;
+}
+
+.recap-reservation__ligne dt {
+  flex-shrink: 0;
+  color: var(--texte-doux);
+}
+
+.recap-reservation__ligne dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.recap-reservation__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  padding-top: var(--esp-4);
+  border-top: 1px dashed var(--bordure-forte);
+  font-weight: 600;
+}
+
+.recap-reservation__total strong {
+  font-family: var(--police-titre);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--bleu-fonce);
+  font-variant-numeric: tabular-nums;
+}
+
+.recap-reservation__impact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: 0.75rem;
+  background-color: var(--fond);
+  font-size: var(--taille-sm);
+}
+
+.recap-reservation__impact li {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.recap-reservation__impact .icone {
+  color: var(--bleu);
+}
+
+.recap-reservation__impact .icone--feuille {
+  color: var(--succes-fonce);
+}
+
+/* ==========================================================================
+   5. Mes trajets et statistiques (mes-trajets.html)
+   ========================================================================== */
+
+/* --- Menu latéral : onglets défilants sur mobile, barre latérale sur ordinateur */
+.tableau-bord__barre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.menu-lateral__liste {
+  position: relative; /* contient les textes masqués de la barre défilante */
+  display: flex;
+  gap: var(--esp-2);
+  margin-inline: calc(-1 * var(--marge));
+  padding: var(--esp-1) var(--marge);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.menu-lateral__liste::-webkit-scrollbar {
+  display: none;
+}
+
+.menu-lateral__lien {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 2.75rem;
+  padding: var(--esp-2) var(--esp-4);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-rond);
+  background-color: var(--surface);
+  font-size: var(--taille-sm);
+  font-weight: 500;
+  color: var(--texte-doux-renforce);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duree) var(--courbe), color var(--duree) var(--courbe), border-color var(--duree) var(--courbe);
+}
+
+.menu-lateral__lien:hover {
+  border-color: var(--bleu-ciel);
+  color: var(--bleu-fonce);
+}
+
+.menu-lateral__lien[aria-current="true"] {
+  border-color: var(--bleu-ciel);
+  background-color: var(--bleu-clair);
+  color: var(--bleu-fonce);
+  font-weight: 600;
+}
+
+.menu-lateral__lien .icone {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.menu-lateral__compteur {
+  min-width: 1.375rem;
+  margin-left: auto;
+  padding: 0 0.375rem;
+  border-radius: var(--rayon-rond);
+  background-color: var(--neutre-clair);
+  font-size: var(--taille-xs);
+  font-weight: 700;
+  line-height: 1.4rem;
+  text-align: center;
+  color: var(--neutre-fonce);
+}
+
+.menu-lateral__compteur:empty {
+  display: none;
+}
+
+.menu-lateral__lien[aria-current="true"] .menu-lateral__compteur {
+  background-color: var(--bleu);
+  color: var(--blanc);
+}
+
+.menu-lateral__pied {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--esp-2);
+}
+
+@media (min-width: 1024px) {
+  .menu-lateral {
+    padding: var(--esp-2);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-lg);
+    background-color: var(--surface);
+    box-shadow: var(--ombre-xs);
+  }
+
+  .menu-lateral__liste {
+    flex-direction: column;
+    gap: var(--esp-1);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .menu-lateral__lien {
+    padding: var(--esp-2) var(--esp-3);
+    border-color: transparent;
+    border-radius: var(--rayon-md);
+    background-color: transparent;
+    white-space: normal;
+  }
+
+  .menu-lateral__lien:hover {
+    border-color: transparent;
+    background-color: var(--neutre-clair);
+    color: var(--texte);
+  }
+
+  .menu-lateral__lien[aria-current="true"] {
+    border-color: transparent;
+    background-color: var(--bleu-clair);
+  }
+
+  .menu-lateral__pied {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Contenu ------------------------------------------------------------------- */
+
+.tableau-bord__entete .entete-page__intro {
+  font-size: var(--taille-base);
+}
+
+.tableau-bord__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.tableau-bord__titre {
+  font-size: var(--taille-xl);
+}
+
+/* Graphiques */
+.grille-graphiques {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-4);
+}
+
+.graphique {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  min-width: 0;
+}
+
+.graphique__titre {
+  font-size: var(--taille-lg);
+}
+
+.graphique__sous-titre {
+  margin-top: var(--esp-1);
+  font-size: var(--taille-sm);
+  color: var(--texte-doux);
+}
+
+.graphique__zone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-height: 12rem;
+}
+
+.graphique__vide {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  border-radius: 0.75rem;
+  background-color: var(--fond);
+  font-size: var(--taille-sm);
+  text-align: center;
+  color: var(--texte-doux);
+}
+
+@media (min-width: 1280px) {
+  .grille-graphiques {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+/* Histogramme SVG (CO₂ par mois), généré par mes-trajets.js */
+.histogramme {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.histogramme__grille {
+  stroke: var(--bordure);
+  stroke-width: 1;
+}
+
+.histogramme__axe {
+  stroke: var(--bordure-forte);
+  stroke-width: 1;
+}
+
+.histogramme__barre {
+  fill: var(--bleu);
+  transition: fill var(--duree) var(--courbe);
+}
+
+.histogramme__barre--prevue {
+  fill: var(--bleu-ciel);
+  stroke: var(--bleu);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+
+.histogramme__libelle {
+  fill: var(--texte-doux);
+  font-family: var(--police-texte);
+  font-size: 12px;
+}
+
+.histogramme__valeur {
+  fill: var(--texte);
+  font-family: var(--police-texte);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2) var(--esp-5);
+  font-size: 0.8125rem;
+  color: var(--texte-doux);
+}
+
+.legende__element {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.legende__pastille {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+  background-color: var(--bleu);
+}
+
+.legende__pastille--prevue {
+  border: 1px dashed var(--bleu);
+  background-color: var(--bleu-ciel);
+}
+
+.legende__pastille--succes {
+  background-color: var(--succes);
+}
+
+/* Répartition des dépenses : barre empilée + détail chiffré */
+.repartition {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.repartition__total {
+  font-size: var(--taille-sm);
+  color: var(--texte-doux);
+}
+
+.repartition__total strong {
+  display: block;
+  font-family: var(--police-titre);
+  font-size: var(--taille-2xl);
+  font-weight: 700;
+  color: var(--texte);
+}
+
+.repartition__barre {
+  display: flex;
+  gap: 3px;
+  height: 0.875rem;
+  border-radius: var(--rayon-rond);
+  background-color: var(--neutre-clair);
+  overflow: hidden;
+}
+
+.repartition__segment {
+  min-width: 3px;
+  height: 100%;
+  background-color: var(--bleu);
+}
+
+.repartition__segment--succes {
+  background-color: var(--succes);
+}
+
+.repartition__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.repartition__ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  font-size: var(--taille-sm);
+}
+
+.repartition__libelle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--texte-doux-renforce);
+}
+
+.repartition__valeur {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Panneaux contenant un tableau ------------------------------------------- */
+
+.panneau {
+  --panneau-marge: var(--esp-5);
+  padding: var(--panneau-marge);
+  overflow: hidden;
+}
+
+.panneau__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--esp-4);
+}
+
+.panneau__intro {
+  margin-top: var(--esp-1);
+  font-size: var(--taille-sm);
+  color: var(--texte-doux);
+}
+
+/* Le tableau occupe toute la largeur de la carte */
+.panneau > .tableau-donnees__conteneur {
+  margin: var(--esp-1) calc(-1 * var(--panneau-marge)) calc(-1 * var(--panneau-marge));
+  border-top: 1px solid var(--bordure);
+}
+
+.panneau .etat-vide--compact {
+  margin-top: var(--esp-2);
+  border-top: 1px solid var(--bordure);
+}
+
+@media (min-width: 768px) {
+  .panneau {
+    --panneau-marge: var(--esp-6);
+  }
+}
+
+/* Marges alignées sur la carte, seulement quand le tableau est affiché en colonnes */
+@media (min-width: 1280px) {
+  .panneau > .tableau-donnees__conteneur .tableau-donnees th:first-child,
+  .panneau > .tableau-donnees__conteneur .tableau-donnees td:first-child {
+    padding-left: var(--panneau-marge);
+  }
+
+  .panneau > .tableau-donnees__conteneur .tableau-donnees th:last-child,
+  .panneau > .tableau-donnees__conteneur .tableau-donnees td:last-child {
+    padding-right: var(--panneau-marge);
+  }
+}
+
+/* --- Hypothèses de calcul --------------------------------------------------------- */
+
+.hypotheses__liste {
+  display: grid;
+  gap: var(--esp-3);
+}
+
+.hypotheses__element {
+  padding: var(--esp-4);
+  border-radius: 0.75rem;
+  background-color: var(--fond);
+  border: 1px solid var(--bordure);
+}
+
+.hypotheses__element dt {
+  font-size: var(--taille-sm);
+  color: var(--texte-doux);
+}
+
+.hypotheses__element dd {
+  margin: var(--esp-1) 0 0;
+  font-family: var(--police-titre);
+  font-size: var(--taille-lg);
+  font-weight: 600;
+  color: var(--texte);
+}
+
+.hypotheses__formules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-4);
+  border: 1px solid var(--bleu-ciel);
+  border-radius: 0.75rem;
+  background-color: var(--bleu-clair);
+  font-size: var(--taille-sm);
+  color: var(--texte);
+}
+
+.hypotheses__sous-titre {
+  margin-top: var(--esp-2);
+  font-size: var(--taille-base);
+}
+
+.hypotheses__limites {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  font-size: var(--taille-sm);
+  color: var(--texte-doux-renforce);
+}
+
+.hypotheses__limites li {
+  position: relative;
+  padding-left: var(--esp-5);
+}
+
+.hypotheses__limites li::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: 0.25rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background-color: var(--bleu);
+}
+
+@media (min-width: 768px) {
+  .hypotheses__liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* --- Conseils de sécurité ---------------------------------------------------------- */
+
+.grille-conseils {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.conseil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-5);
+}
+
+.conseil__icone {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: var(--esp-2);
+  border-radius: var(--rayon-md);
+  background-color: var(--bleu-clair);
+  color: var(--bleu);
+}
+
+.conseil__titre {
+  font-size: var(--taille-base);
+}
+
+.conseil__texte {
+  font-size: var(--taille-sm);
+  color: var(--texte-doux);
+}
+
+.infos-pratiques {
+  padding: var(--esp-5);
+}
+
+.infos-pratiques__titre {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-4);
+  font-size: var(--taille-base);
+}
+
+.infos-pratiques__titre .icone {
+  color: var(--bleu);
+}
+
+.infos-pratiques__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  font-size: var(--taille-sm);
+  color: var(--texte-doux-renforce);
+}
+
+.infos-pratiques__liste li {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.infos-pratiques__liste li::before {
+  content: "";
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  background-color: var(--bleu);
+  -webkit-mask: var(--icone-check) center / contain no-repeat;
+  mask: var(--icone-check) center / contain no-repeat;
+}
+
+@media (min-width: 640px) {
+  .grille-conseils {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .grille-conseils {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Sur la page de recherche, le bouton « Rechercher un trajet » de l'en-tête mènerait à la page ouverte. */
+.page--rechercher .entete .entete__cta {
+  display: none;
+}

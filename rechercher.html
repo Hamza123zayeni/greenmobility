@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rechercher un trajet — GreenMobility</title>
+  <meta name="description" content="Catalogue des trajets de covoiturage étudiant : recherche instantanée, filtres par départ, destination, date et prix, tri et fiche détaillée.">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/recherche.js" defer></script>
+</head>
+<body class="page page--rechercher">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <noscript><p class="noscript">GreenMobility a besoin de JavaScript pour afficher les trajets, réserver et enregistrer vos données. Activez-le dans votre navigateur pour utiliser la démonstration.</p></noscript>
+
+  <header class="entete" data-entete>
+    <div class="conteneur entete__conteneur">
+      <a class="logo" href="index.html">
+        <img class="logo__icone" src="assets/img/logo.svg" alt="" width="40" height="40">
+        <span class="logo__texte">Green<span class="logo__accent">Mobility</span></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu-principal">
+          <span class="nav__burger-barres" aria-hidden="true"></span>
+          <span class="visuellement-masque">Menu</span>
+        </button>
+        <ul class="nav__liste" id="menu-principal">
+          <li class="nav__element"><a class="nav__lien" href="index.html">Accueil</a></li>
+          <li class="nav__element"><a class="nav__lien" href="rechercher.html" aria-current="page">Rechercher un trajet</a></li>
+          <li class="nav__element"><a class="nav__lien" href="proposer.html">Proposer un trajet</a></li>
+          <li class="nav__element"><a class="nav__lien" href="reserver.html">Réserver</a></li>
+          <li class="nav__element"><a class="nav__lien" href="mes-trajets.html">Mes trajets et statistiques</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--primaire btn--petit entete__cta" href="#champ-recherche">
+        <span class="icone icone--loupe" aria-hidden="true"></span>
+        Rechercher un trajet
+      </a>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <section class="entete-page" aria-labelledby="titre-page">
+      <div class="conteneur">
+        <h1 class="entete-page__titre" id="titre-page">Rechercher un trajet</h1>
+        <p class="entete-page__intro">Filtrez les trajets proposés par les étudiants selon votre ville de départ, votre destination, la date et votre budget.</p>
+        <div class="barre-recherche" role="search">
+          <label class="visuellement-masque" for="champ-recherche">Rechercher une ville ou un conducteur</label>
+          <span class="icone icone--loupe barre-recherche__icone" aria-hidden="true"></span>
+          <input class="barre-recherche__saisie" type="search" id="champ-recherche" name="recherche" placeholder="Ville ou conducteur…" autocomplete="off">
+        </div>
+      </div>
+    </section>
+
+    <div class="conteneur disposition-recherche">
+      <!-- Filtres combinés -->
+      <aside class="filtres" aria-labelledby="filtres-titre">
+        <div class="filtres__entete">
+          <h2 class="filtres__titre" id="filtres-titre">
+            <span class="icone icone--filtre" aria-hidden="true"></span>
+            Filtres
+          </h2>
+          <button class="btn btn--secondaire btn--petit filtres__basculer" type="button" aria-expanded="false" aria-controls="filtres-corps" data-basculer data-libelle-ouvert="Masquer les filtres" data-libelle-ferme="Afficher les filtres">Afficher les filtres</button>
+        </div>
+        <form class="filtres__corps" id="filtres-corps" novalidate>
+          <div class="champ">
+            <span class="champ__label" id="label-filtre-depart">Ville de départ</span>
+            <div class="dropdown" id="filtre-depart" data-dropdown data-label-id="label-filtre-depart"></div>
+          </div>
+          <div class="champ">
+            <span class="champ__label" id="label-filtre-destination">Destination</span>
+            <div class="dropdown" id="filtre-destination" data-dropdown data-label-id="label-filtre-destination"></div>
+          </div>
+          <div class="champ">
+            <label class="champ__label" for="filtre-date">Date du trajet</label>
+            <input class="champ__saisie" type="date" id="filtre-date" name="date">
+          </div>
+          <div class="champ">
+            <div class="champ__ligne">
+              <label class="champ__label" for="filtre-prix">Prix maximum</label>
+              <output class="champ__valeur" id="filtre-prix-valeur" for="filtre-prix">60 DT</output>
+            </div>
+            <input class="curseur" type="range" id="filtre-prix" name="prix" min="1" max="60" step="1" value="60">
+            <div class="curseur__bornes" aria-hidden="true"><span>1 DT</span><span>60 DT</span></div>
+          </div>
+          <button class="btn btn--secondaire btn--bloc" type="button" id="btn-reinitialiser">
+            <span class="icone icone--recharger" aria-hidden="true"></span>
+            Réinitialiser les filtres
+          </button>
+        </form>
+      </aside>
+
+      <!-- Résultats -->
+      <section class="resultats" aria-labelledby="resultats-titre">
+        <h2 class="visuellement-masque" id="resultats-titre">Résultats de la recherche</h2>
+        <div class="resultats__barre">
+          <p class="resultats__compteur" id="compteur-resultats" aria-live="polite" aria-atomic="true"></p>
+          <div class="resultats__tri">
+            <span class="resultats__tri-label" id="label-tri">Trier par</span>
+            <div class="dropdown dropdown--compact" id="tri" data-dropdown data-label-id="label-tri"></div>
+          </div>
+        </div>
+        <ul class="grille-trajets grille-trajets--catalogue" id="liste-trajets" aria-labelledby="resultats-titre"></ul>
+        <div class="etat-vide" id="etat-vide" hidden>
+          <span class="etat-vide__illustration"><span class="icone icone--loupe" aria-hidden="true"></span></span>
+          <h3 class="etat-vide__titre">Aucun trajet trouvé</h3>
+          <p class="etat-vide__texte">Aucun trajet ne correspond à tous vos critères. Élargissez la date, augmentez le prix maximum ou retirez un filtre.</p>
+          <button class="btn btn--primaire" type="button" id="btn-vide-reinitialiser">
+            <span class="icone icone--recharger" aria-hidden="true"></span>
+            Réinitialiser les filtres
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Fiche détaillée d'un trajet -->
+    <dialog class="modale" id="modale-trajet" aria-labelledby="modale-trajet-titre">
+      <div class="modale__entete">
+        <h2 class="modale__titre" id="modale-trajet-titre">Détails du trajet</h2>
+        <button class="btn btn--fantome btn--icone modale__fermer" type="button" data-fermer-modale>
+          <span class="icone icone--fermer" aria-hidden="true"></span>
+          <span class="visuellement-masque">Fermer la fiche</span>
+        </button>
+      </div>
+      <div class="modale__corps" id="modale-trajet-corps"></div>
+      <div class="modale__pied">
+        <button class="btn btn--secondaire" type="button" data-fermer-modale>Fermer</button>
+        <a class="btn btn--primaire" id="modale-trajet-reserver" href="reserver.html">Réserver ce trajet</a>
+      </div>
+    </dialog>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied__grille">
+      <div class="pied__marque">
+        <a class="logo logo--pied" href="index.html">
+          <img class="logo__icone" src="assets/img/logo.svg" alt="" width="40" height="40">
+          <span class="logo__texte">Green<span class="logo__accent">Mobility</span></span>
+        </a>
+        <p class="pied__texte">La plateforme de covoiturage des étudiants : partagez la route, divisez les frais, réduisez votre empreinte carbone.</p>
+      </div>
+      <nav class="pied__nav" aria-label="Plan du site">
+        <h2 class="pied__titre">Navigation</h2>
+        <ul class="pied__liste">
+          <li><a class="pied__lien" href="index.html">Accueil</a></li>
+          <li><a class="pied__lien" href="rechercher.html">Rechercher un trajet</a></li>
+          <li><a class="pied__lien" href="proposer.html">Proposer un trajet</a></li>
+          <li><a class="pied__lien" href="reserver.html">Réserver</a></li>
+          <li><a class="pied__lien" href="mes-trajets.html">Mes trajets et statistiques</a></li>
+        </ul>
+      </nav>
+      <div class="pied__info">
+        <h2 class="pied__titre">À propos du projet</h2>
+        <p class="pied__texte">Projet universitaire, Polytechnique Sousse, année 2026–2027.</p>
+        <p class="pied__demo">
+          <span class="icone icone--info" aria-hidden="true"></span>
+          <span><strong>Démonstration :</strong> données fictives enregistrées uniquement dans ce navigateur. Aucune réservation ni aucun paiement réel.</span>
+        </p>
+      </div>
+    </div>
+    <div class="conteneur pied__bas">
+      <p>© 2026 GreenMobility · Sujet 02, module de développement web.</p>
+    </div>
+  </footer>
+</body>
+</html>
